@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis</title>
+    <style>
+        /* Gaya dasar dengan tema komik hitam putih */
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #ffffff;
+            color: #000000;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 3px solid #000;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 8px 8px 0px #000;
+            position: relative;
+        }
+        
+        /* Overlay untuk mencegah interaksi */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-size: 24px;
+            text-align: center;
+            flex-direction: column;
+        }
+        
+        .warning-box {
+            background-color: #ff0000;
+            color: white;
+            padding: 20px;
+            border: 3px solid white;
+            margin: 20px;
+            max-width: 80%;
+        }
+        
+        h1, h2, h3 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+        
+        /* Grid kotak-kotak untuk layout komik */
+        .comic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .comic-panel {
+            border: 2px solid #000;
+            padding: 15px;
+            background-color: #fff;
+            position: relative;
+        }
+        
+        .comic-panel::before {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px solid #000;
+            pointer-events: none;
+        }
+        
+        /* Gaya untuk soal dan jawaban */
+        .question {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 2px solid #000;
+        }
+        
+        .options label {
+            display: block;
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px solid #000;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .options label:hover {
+            background-color: #f0f0f0;
+        }
+        
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #000;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #000;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Gaya untuk tombol */
+        button {
+            background-color: #000;
+            color: #fff;
+            border: 2px solid #000;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: #fff;
+            color: #000;
+        }
+        
+        /* Gaya untuk hasil */
+        #results {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 3px solid #000;
+        }
+        
+        .score-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        /* Gaya untuk form Discord */
+        .discord-form {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px dashed #000;
+        }
+        
+        .discord-form input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #000;
+        }
+        
+        /* Efek komik */
+        .comic-effect {
+            box-shadow: 5px 5px 0px #000;
+            transition: all 0.2s;
+        }
+        
+        .comic-effect:hover {
+            box-shadow: 2px 2px 0px #000;
+            transform: translate(3px, 3px);
+        }
+        
+        /* Gaya untuk input data diri */
+        .user-data {
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px solid #000;
+        }
+        
+        .user-data input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #000;
+        }
+        
+        /* Peringatan */
+        .warning {
+            color: red;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        /* No select */
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        /* Tabel hasil */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .result-table th, .result-table td {
+            border: 2px solid #000;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .result-table th {
+            background-color: #f0f0f0;
+        }
+        
+        .answers-container {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body class="no-select">
+    <div id="protection-overlay" class="overlay" style="display: none;">
+        <div class="warning-box">
+            <h2>PERINGATAN!</h2>
+            <p>Dilarang mengambil screenshot atau mencoba menyalin konten kuis!</p>
+            <p>Peringatan ini akan dicatat dan dikirim.</p>
+            <p>Peringatan ke: <span id="warning-count">0</span></p>
+            <button onclick="hideOverlay()">Mengerti</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>Kuis hiragana-katakana</h1>
+        
+        <div id="quiz-container">
+            <div id="intro" class="comic-panel">
+                <h2>Selamat Datang di Kuis!</h2>
+                
+                <div class="user-data">
+                    <h3>Data Diri</h3>
+                    <input type="text" id="student-name" placeholder="Masukkan Nama Lengkap">
+                    <input type="text" id="student-class" placeholder="Masukkan Kelas">
+                </div>
+                
+                <div class="warning">
+                    <p>⚠️ DILARANG mengambil screenshot atau menyalin konten kuis! ⚠️</p>
+                    <p>Setiap pelanggaran akan dicatat dan dilaporkan.</p>
+                </div>
+                
+                <p>Kuis ini terdiri dari berbagai jenis pertanyaan:</p>
+                <ul>
+                    <li>Pilihan ganda</li>
+                    <li>Essay</li>
+                    <li>Pertanyaan dengan kata kunci</li>
+                </ul>
+                <p>Jawaban akan diperiksa dan hasilnya akan ditampilkan di akhir.</p>
+                <button id="start-btn" class="comic-effect">Mulai Kuis</button>
+            </div>
+            
+            <div id="questions" style="display: none;">
+                <!-- Soal akan dimuat di sini oleh JavaScript -->
+            </div>
+            
+            <div id="navigation" style="display: none; text-align: center; margin: 20px 0;">
+                <button id="prev-btn" class="comic-effect" disabled>Sebelumnya</button>
+                <button id="next-btn" class="comic-effect">Selanjutnya</button>
+                <button id="submit-btn" class="comic-effect" style="display: none;">Selesai</button>
+            </div>
+        </div>
+        
+        <div id="results">
+            <h2>Hasil Kuis</h2>
+            <div class="score-display">
+                <p>Nama: <span id="result-name"></span></p>
+                <p>Kelas: <span id="result-class"></span></p>
+                <p>Skor Anda: <span id="score">0</span> dari <span id="total-questions">0</span></p>
+                <p>Jawaban Benar: <span id="correct-answers">0</span></p>
+                <p>Jawaban Salah: <span id="wrong-answers">0</span></p>
+                <p>Peringatan Pelanggaran: <span id="result-warnings">0</span></p>
+            </div>
+            
+            <div class="discord-form comic-panel">
+                <h3>Kirim Nilai ke Discord</h3>
+                <button id="restart-btn" class="comic-effect">Mulai Lagi</button>
+                <button id="view-answers" class="comic-effect">Lihat Jawaban Saya</button>
+                <p id="discord-status"></p>
+            </div>
+            
+            <div id="answer-review" class="answers-container">
+                <!-- Ulasan jawaban akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data soal kuis
+        const quizData = [
+            {
+                type: "multiple-choice",
+                question: "Apa kepanjangan dari HTML?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Language",
+                    "Hypertext Transfer Markup Language"
+                ],
+                correctAnswer: 0
+            },
+            {
+                type: "essay",
+                question: "Jelaskan apa yang dimaksud dengan CSS dan fungsinya dalam pembuatan website!",
+                keywords: ["style", "tampilan", "layout", "desain", "presentasi"]
+            },
+            {
+                type: "multiple-choice",
+                question: "Manakah yang bukan termasuk framework JavaScript?",
+                options: ["React", "Angular", "Laravel", "Vue"],
+                correctAnswer: 2
+            },
+            {
+                type: "keyword",
+                question: "Apa nama tag HTML untuk membuat link?",
+                answer: "a"
+            },
+            {
+                type: "multiple-choice",
+                question: "Properti CSS mana yang digunakan untuk mengubah warna latar belakang?",
+                options: ["color", "bgcolor", "background-color", "background"],
+                correctAnswer: 2
+            }
+        ];
+
+        // Variabel global
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+        let warningCount = 0;
+        let studentName = "";
+        let studentClass = "";
+
+        // Webhook URL Discord
+        const discordWebhookURL = 'https://discordapp.com/api/webhooks/1417426647984115782/Tmx7-Koarn-_GYo_vgZkVFyGyiYUTPyBceQgR89AEpjT4wKH2QCcfnLPPd2xwmDICNmW';
+
+        // Elemen DOM
+        const introElement = document.getElementById('intro');
+        const questionsElement = document.getElementById('questions');
+        const navigationElement = document.getElementById('navigation');
+        const resultsElement = document.getElementById('results');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const viewAnswersBtn = document.getElementById('view-answers');
+        const overlay = document.getElementById('protection-overlay');
+        const warningCountElement = document.getElementById('warning-count');
+        const resultWarningsElement = document.getElementById('result-warnings');
+        const answerReviewElement = document.getElementById('answer-review');
+
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+        viewAnswersBtn.addEventListener('click', viewAnswers);
+
+        // Fungsi untuk memulai kuis
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value.trim();
+            studentClass = document.getElementById('student-class').value.trim();
+            
+            if (!studentName || !studentClass) {
+                alert("Harap masukkan nama dan kelas terlebih dahulu!");
+                return;
+            }
+            
+            introElement.style.display = 'none';
+            questionsElement.style.display = 'block';
+            navigationElement.style.display = 'block';
+            
+            // Inisialisasi array jawaban user
+            userAnswers = new Array(quizData.length).fill(null);
+            
+            showQuestion(currentQuestion);
+            updateNavigation();
+            
+            // Aktifkan perlindungan
+            enableProtection();
+        }
+
+        // Fungsi untuk menampilkan soal
+        function showQuestion(index) {
+            const question = quizData[index];
+            let questionHTML = '';
+            
+            questionHTML += `<div class="question comic-panel">`;
+            questionHTML += `<h3>Soal ${index + 1} dari ${quizData.length}</h3>`;
+            questionHTML += `<p>${question.question}</p>`;
+            
+            if (question.type === 'multiple-choice') {
+                questionHTML += `<div class="options">`;
+                question.options.forEach((option, i) => {
+                    const isChecked = userAnswers[index] === i ? 'checked' : '';
+                    questionHTML += `
+                        <label>
+                            <input type="radio" name="answer" value="${i}" ${isChecked}>
+                            ${option}
+                        </label>
+                    `;
+                });
+                questionHTML += `</div>`;
+            } else if (question.type === 'essay' || question.type === 'keyword') {
+                const answerText = userAnswers[index] || '';
+                questionHTML += `<textarea id="essay-answer" placeholder="Ketik jawaban Anda di sini...">${answerText}</textarea>`;
+            }
+            
+            questionHTML += `</div>`;
+            
+            questionsElement.innerHTML = questionHTML;
+            
+            // Tambahkan event listener untuk input
+            if (question.type === 'multiple-choice') {
+                const radioButtons = questionsElement.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        userAnswers[index] = parseInt(e.target.value);
+                    });
+                });
+            } else if (question.type === 'essay' || question.type === 'keyword') {
+                const textarea = questionsElement.querySelector('textarea');
+                textarea.addEventListener('input', (e) => {
+                    userAnswers[index] = e.target.value;
+                });
+            }
+        }
+
+        // Fungsi untuk navigasi pertanyaan
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateNavigation();
+            }
+        }
+
+        function showNextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateNavigation();
+            }
+        }
+
+        // Fungsi untuk mengirim kuis ke Discord
+        function submitQuiz() {
+            // Kirim jawaban ke Discord terlebih dahulu
+            sendToDiscord().then(() => {
+                // Setelah terkirim, tampilkan hasil
+                showResults();
+            }).catch(error => {
+                alert("Gagal mengirim jawaban ke Discord. Silakan coba lagi.");
+                console.error("Error:", error);
+            });
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function showResults() {
+            questionsElement.style.display = 'none';
+            navigationElement.style.display = 'none';
+            resultsElement.style.display = 'block';
+            
+            // Tampilkan data diri di hasil
+            document.getElementById('result-name').textContent = studentName;
+            document.getElementById('result-class').textContent = studentClass;
+            document.getElementById('result-warnings').textContent = warningCount;
+            
+            // Hitung skor
+            score = 0;
+            let correctAnswers = 0;
+            let wrongAnswers = 0;
+            
+            quizData.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                
+                if (question.type === 'multiple-choice') {
+                    if (userAnswer === question.correctAnswer) {
+                        score++;
+                        correctAnswers++;
+                    } else {
+                        wrongAnswers++;
+                    }
+                } else if (question.type === 'essay') {
+                    // Periksa apakah jawaban mengandung kata kunci
+                    if (userAnswer && containsKeywords(userAnswer, question.keywords)) {
+                        score++;
+                        correctAnswers++;
+                    } else {
+                        wrongAnswers++;
+                    }
+                } else if (question.type === 'keyword') {
+                    if (userAnswer && userAnswer.toLowerCase().trim() === question.answer.toLowerCase()) {
+                        score++;
+                        correctAnswers++;
+                    } else {
+                        wrongAnswers++;
+                    }
+                }
+            });
+            
+            // Tampilkan skor
+            document.getElementById('score').textContent = score;
+            document.getElementById('total-questions').textContent = quizData.length;
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('wrong-answers').textContent = wrongAnswers;
+            
+            // Nonaktifkan perlindungan setelah kuis selesai
+            disableProtection();
+        }
+
+        // Fungsi untuk melihat jawaban
+        function viewAnswers() {
+            // Tampilkan ulasan jawaban
+            answerReviewElement.style.display = 'block';
+            
+            let reviewHTML = '<h3>Ulasan Jawaban</h3>';
+            
+            quizData.forEach((question, index) => {
+                reviewHTML += `<div class="comic-panel" style="margin-bottom: 15px;">`;
+                reviewHTML += `<h4>Soal ${index + 1}: ${question.question}</h4>`;
+                
+                const userAnswer = userAnswers[index];
+                let isCorrect = false;
+                
+                if (question.type === 'multiple-choice') {
+                    isCorrect = userAnswer === question.correctAnswer;
+                    reviewHTML += `<p>Jawaban Anda: ${userAnswer !== null ? question.options[userAnswer] : 'Tidak dijawab'}</p>`;
+                    reviewHTML += `<p>Jawaban Benar: ${question.options[question.correctAnswer]}</p>`;
+                } else if (question.type === 'essay') {
+                    isCorrect = userAnswer && containsKeywords(userAnswer, question.keywords);
+                    reviewHTML += `<p>Jawaban Anda: ${userAnswer || 'Tidak dijawab'}</p>`;
+                    reviewHTML += `<p>Kata kunci yang dicari: ${question.keywords.join(', ')}</p>`;
+                } else if (question.type === 'keyword') {
+                    isCorrect = userAnswer && userAnswer.toLowerCase().trim() === question.answer.toLowerCase();
+                    reviewHTML += `<p>Jawaban Anda: ${userAnswer || 'Tidak dijawab'}</p>`;
+                    reviewHTML += `<p>Jawaban Benar: ${question.answer}</p>`;
+                }
+                
+                reviewHTML += `<p>Status: <strong>${isCorrect ? 'Benar' : 'Salah'}</strong></p>`;
+                reviewHTML += `</div>`;
+            });
+            
+            answerReviewElement.innerHTML = reviewHTML;
+        }
+
+        // Fungsi untuk memeriksa kata kunci dalam jawaban essay
+        function containsKeywords(answer, keywords) {
+            const answerLower = answer.toLowerCase();
+            return keywords.some(keyword => answerLower.includes(keyword.toLowerCase()));
+        }
+
+        // Fungsi untuk mengirim hasil ke Discord
+        async function sendToDiscord() {
+            // Simpan data hasil kuis di localStorage
+            saveResultToStorage();
+            
+            // Ambil semua hasil dari localStorage
+            const allResults = getAllResultsFromStorage();
+            
+            // Buat format tabel untuk Discord
+            let tableContent = "```\n";
+            tableContent += "Nama         | Kelas   | Skor\n";
+            tableContent += "-------------|---------|------\n";
+            
+            allResults.forEach(result => {
+                tableContent += `${result.name.padEnd(12)} | ${result.class.padEnd(7)} | ${result.score}/${result.total}\n`;
+            });
+            
+            tableContent += "```";
+            
+            const message = {
+                content: `**Hasil Kuis**\n${tableContent}`
+            };
+            
+            try {
+                const response = await fetch(discordWebhookURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(message),
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Gagal mengirim ke Discord');
+                }
+                
+                document.getElementById('discord-status').textContent = "Jawaban berhasil dikirim!";
+                document.getElementById('discord-status').style.color = "green";
+            } catch (error) {
+                document.getElementById('discord-status').textContent = "Gagal mengirim jawaban ke Discord. Silakan coba lagi.";
+                document.getElementById('discord-status').style.color = "red";
+                throw error;
+            }
+        }
+
+        // Fungsi untuk menyimpan hasil ke localStorage
+        function saveResultToStorage() {
+            const resultKey = `quiz_result_${studentName}_${studentClass}`;
+            const resultData = {
+                name: studentName,
+                class: studentClass,
+                score: score,
+                total: quizData.length,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem(resultKey, JSON.stringify(resultData));
+        }
+
+        // Fungsi untuk mengambil semua hasil dari localStorage
+        function getAllResultsFromStorage() {
+            const results = [];
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                
+                if (key.startsWith('quiz_result_')) {
+                    const resultData = JSON.parse(localStorage.getItem(key));
+                    results.push(resultData);
+                }
+            }
+            
+            // Urutkan berdasarkan skor (tertinggi ke terendah)
+            results.sort((a, b) => b.score - a.score);
+            
+            return results;
+        }
+
+        // Fungsi untuk memulai ulang kuis
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            score = 0;
+            
+            resultsElement.style.display = 'none';
+            answerReviewElement.style.display = 'none';
+            introElement.style.display = 'block';
+            
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-class').value = '';
+            document.getElementById('discord-status').textContent = '';
+        }
+
+        // Fungsi untuk mengaktifkan perlindungan
+        function enableProtection() {
+            // Mencegah konteks menu (klik kanan)
+            document.addEventListener('contextmenu', preventAction);
+            
+            // Mencegah salin, cut, paste
+            document.addEventListener('copy', preventAction);
+            document.addEventListener('cut', preventAction);
+            document.addEventListener('paste', preventAction);
+            
+            // Mencegah tangkapan layar (Print Screen dan kombinasi tombol lainnya)
+            document.addEventListener('keydown', detectScreenshot);
+        }
+        
+        // Fungsi untuk menonaktifkan perlindungan
+        function disableProtection() {
+            document.removeEventListener('contextmenu', preventAction);
+            document.removeEventListener('copy', preventAction);
+            document.removeEventListener('cut', preventAction);
+            document.removeEventListener('paste', preventAction);
+            document.removeEventListener('keydown', detectScreenshot);
+        }
+        
+        // Fungsi untuk mencegah aksi tertentu
+        function preventAction(e) {
+            e.preventDefault();
+            warningCount++;
+            warningCountElement.textContent = warningCount;
+            overlay.style.display = 'flex';
+            return false;
+        }
+        
+        // Fungsi untuk mendeteksi screenshot
+        function detectScreenshot(e) {
+            // Deteksi Print Screen, Windows + Shift + S, Command + Shift + 3, dll.
+            if (e.key === 'PrintScreen' || 
+                (e.ctrlKey && e.shiftKey && e.key === 'S') ||
+                (e.metaKey && e.shiftKey && e.key === '3') ||
+                (e.metaKey && e.shiftKey && e.key === '4')) {
+                e.preventDefault();
+                warningCount++;
+                warningCountElement.textContent = warningCount;
+                overlay.style.display = 'flex';
+                return false;
+            }
+        }
+        
+        // Fungsi untuk menyembunyikan overlay peringatan
+        function hideOverlay() {
+            overlay.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
