@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usaquiz</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* CSS styles remain unchanged */
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #20c997;
+            --accent-color: #fd7e14;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f0f0f0;
+            color: var(--dark-color);
+            padding: 20px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e9ecef" stroke-width="0.5"/></svg>');
+        }
+        
+        .comic-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 3px solid var(--dark-color);
+            padding: 25px;
+            background-color: #fff;
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border-radius: 15px;
+        }
+        
+        h1, h2, h3 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .comic-panel {
+            border: 2px solid var(--dark-color);
+            padding: 20px;
+            background-color: #fff;
+            position: relative;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.05);
+        }
+        
+        .warning {
+            color: #dc3545;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #fff3f3;
+            border: 1px dashed #dc3545;
+            border-radius: 8px;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid var(--dark-color);
+            border-radius: 10px;
+            background-color: #fff;
+        }
+        
+        .options label {
+            display: block;
+            margin: 12px 0;
+            padding: 12px;
+            border: 1px solid var(--dark-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        
+        .options label:hover, .options input:checked + label {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .comic-effect {
+            box-shadow: 4px 4px 0px var(--dark-color);
+            transition: all 0.2s;
+            margin: 5px;
+            border: 2px solid var(--dark-color);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .comic-effect:hover {
+            box-shadow: 2px 2px 0px var(--dark-color);
+            transform: translate(2px, 2px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+        
+        .score-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .discord-form {
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .user-data input {
+            margin-bottom: 15px;
+            border: 2px solid var(--dark-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        
+        .result-table th, .result-table td {
+            border: 2px solid var(--dark-color);
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .result-table th {
+            background-color: #e9ecef;
+        }
+        
+        .custom-file-upload {
+            border: 2px dashed var(--primary-color);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            margin: 15px 0;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+        }
+        
+        .custom-file-upload:hover {
+            background-color: #e9ecef;
+        }
+        
+        .custom-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1050;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+            transform: translateX(100%);
+            transition: transform 0.5s;
+        }
+        
+        .custom-notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-success {
+            background-color: #28a745;
+        }
+        
+        .notification-error {
+            background-color: #dc3545;
+        }
+        
+        .notification-warning {
+            background-color: #fd7e14;
+        }
+        
+        .notification-info {
+            background-color: #17a2b8;
+        }
+        
+        .notification-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .question-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .security-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        .custom-confirm {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+        
+        .confirm-box {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .confirm-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        @media (max-width: 576px) {
+            .comic-container {
+                padding: 15px;
+            }
+            
+            .comic-panel {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* Animasi kustom */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Efek untuk tombol yang ditekan */
+        .btn-pressed {
+            box-shadow: 0 0 0 var(--dark-color) !important;
+            transform: translate(4px, 4px) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notifikasi kustom -->
+    <div id="custom-notification" class="custom-notification">
+        <span class="notification-icon" id="notification-icon"></span>
+        <span id="notification-message"></span>
+    </div>
+    
+    <!-- Konfirmasi kustom -->
+    <div id="custom-confirm" class="custom-confirm" style="display: none;">
+        <div class="confirm-box comic-effect">
+            <h4 id="confirm-title">Konfirmasi</h4>
+            <p id="confirm-message">Apakah Anda yakin?</p>
+            <div class="confirm-buttons">
+                <button id="confirm-yes" class="btn btn-primary comic-effect">Ya</button>
+                <button id="confirm-no" class="btn btn-secondary comic-effect">Tidak</button>
+            </div>
+        </div>
+    </div>
+  
+    <div class="container">
+        <div class="comic-container" id="main-container">
+            <h1 class="text-center"><i class="bi bi-translate"></i> quiz</h1>
+            
+            <div id="quiz-container">
+                <div id="intro" class="comic-panel">
+                    <h2>Selamat Datang di quiz!</h2>
+                    
+                    <div class="user-data">
+                        <h3>Data Diri</h3>
+                        <input type="text" id="student-name" class="form-control" placeholder="Masukkan Nama Lengkap">
+                        <input type="text" id="student-class" class="form-control" placeholder="Masukkan Kelas">
+                    </div>
+                    
+                    <div class="custom-file-upload" id="file-upload-area">
+                        <i class="bi bi-file-earmark-arrow-up"></i>
+                        <p>Pilih file soal JSON (opsional)</p>
+                        <input type="file" id="json-file" accept=".json" style="display: none;">
+                        <small class="text-muted" id="file-name">Tidak ada file dipilih</small>
+                    </div>
+                    
+                    <div class="warning">
+                        <p><i class="bi bi-exclamation-triangle"></i> DILARANG mengambil screenshot atau menyalin konten quiz! <i class="bi bi-exclamation-triangle"></i></p>
+                        <p>Setiap pelanggaran akan dicatat dan dilaporkan.</p>
+                    </div>
+
+                    <div class="text-center">
+                        <button id="start-btn" class="btn btn-primary comic-effect"><i class="bi bi-play-circle"></i> Mulai quiz</button>
+                    </div>
+                </div>
+                
+                <div id="questions" style="display: none;">
+                    <!-- Soal akan dimuat di sini oleh JavaScript -->
+                </div>
+                
+                <div id="navigation" style="display: none; text-align: center; margin: 25px 0;">
+                    <button id="prev-btn" class="btn btn-outline-dark comic-effect" disabled><i class="bi bi-arrow-left"></i> Sebelumnya</button>
+                    <button id="next-btn" class="btn btn-outline-dark comic-effect">Selanjutnya <i class="bi bi-arrow-right"></i></button>
+                    <button id="submit-btn" class="btn btn-success comic-effect" style="display: none;"><i class="bi bi-check-circle"></i> Selesai</button>
+                </div>
+                
+                <div class="progress-container" id="progress-container" style="display: none;">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="results" style="display: none;">
+                <h2><i class="bi bi-trophy"></i> Hasil quiz</h2>
+                <div class="score-display">
+                    <p>Nama: <span id="result-name"></span></p>
+                    <p>Kelas: <span id="result-class"></span></p>
+                    <p>Skor Anda: <span id="score">0</span> dari <span id="total-questions">0</span></p>
+                    <p>Jawaban Benar: <span id="correct-answers">0</span></p>
+                    <p>Jawaban Salah: <span id="wrong-answers">0</span></p>
+                    <p>Pelanggaran Keamanan: <span id="violation-count">0</span></p>
+                </div>
+                
+                <div class="discord-form comic-panel text-center">
+                    <h3><i class="bi bi-send"></i> Kirim Hasil ke Discord</h3>
+                    <button id="send-discord" class="btn btn-primary comic-effect mb-2"><i class="bi bi-discord"></i> Kirim Hasil</button>
+                    <p id="discord-status" class="mt-2"></p>
+                </div>
+                
+                <div class="text-center">
+                    <button id="restart-btn" class="btn btn-warning comic-effect me-2"><i class="bi bi-arrow-repeat"></i> Mulai Lagi</button>
+                    <button id="view-answers" class="btn btn-info comic-effect"><i class="bi bi-eye"></i> Lihat Jawaban Saya</button>
+                </div>
+                
+                <div id="answer-review" class="answers-container mt-4" style="display: none;">
+                    <!-- Ulasan jawaban akan dimuat di sini -->
+                </div>
+            </div>
+            
+            <div class="security-badge">
+                <i class="bi bi-shield-lock"></i> Mode Keamanan Aktif
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variabel global
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+        let studentName = "";
+        let studentClass = "";
+        let quizData = [];
+        let securityViolations = 0;
+        let devToolsOpen = false;
+        let inactivityTimer;
+        let selectedFile = null;
+        let isQuizFinished = false;
+
+        // Elemen DOM
+        const introElement = document.getElementById('intro');
+        const questionsElement = document.getElementById('questions');
+        const navigationElement = document.getElementById('navigation');
+        const resultsElement = document.getElementById('results');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const viewAnswersBtn = document.getElementById('view-answers');
+        const answerReviewElement = document.getElementById('answer-review');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const jsonFileInput = document.getElementById('json-file');
+        const fileNameElement = document.getElementById('file-name');
+        const sendDiscordBtn = document.getElementById('send-discord');
+        const discordStatusElement = document.getElementById('discord-status');
+        const violationCountElement = document.getElementById('violation-count');
+        const customNotification = document.getElementById('custom-notification');
+        const notificationIcon = document.getElementById('notification-icon');
+        const notificationMessage = document.getElementById('notification-message');
+        const customConfirm = document.getElementById('custom-confirm');
+        const confirmTitle = document.getElementById('confirm-title');
+        const confirmMessage = document.getElementById('confirm-message');
+        const confirmYes = document.getElementById('confirm-yes');
+        const confirmNo = document.getElementById('confirm-no');
+
+        // Webhook URL Discord
+        const DISCORD_WEBHOOK_URL = 'https://discordapp.com/api/webhooks/1417426647984115782/Tmx7-Koarn-_GYo_vgZkVFyGyiYUTPyBceQgR89AEpjT4wKH2QCcfnLPPd2xwmDICNmW';
+
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+        viewAnswersBtn.addEventListener('click', viewAnswers);
+        fileUploadArea.addEventListener('click', () => jsonFileInput.click());
+        jsonFileInput.addEventListener('change', handleFileSelect);
+        sendDiscordBtn.addEventListener('click', sendResultsToDiscord);
+        confirmYes.addEventListener('click', confirmActionYes);
+        confirmNo.addEventListener('click', confirmActionNo);
+
+        // Efek tombol ditekan
+        document.querySelectorAll('.comic-effect').forEach(btn => {
+            btn.addEventListener('mousedown', function() {
+                this.classList.add('btn-pressed');
+            });
+            
+            btn.addEventListener('mouseup', function() {
+                this.classList.remove('btn-pressed');
+            });
+            
+            btn.addEventListener('mouseleave', function() {
+                this.classList.remove('btn-pressed');
+            });
+        });
+
+        // Fungsi untuk menampilkan konfirmasi kustom
+        let confirmCallback = null;
+        
+        function showConfirm(title, message, callback) {
+            confirmTitle.textContent = title;
+            confirmMessage.textContent = message;
+            confirmCallback = callback;
+            customConfirm.style.display = 'flex';
+        }
+        
+        function confirmActionYes() {
+            customConfirm.style.display = 'none';
+            if (confirmCallback) {
+                confirmCallback(true);
+                confirmCallback = null;
+            }
+        }
+        
+        function confirmActionNo() {
+            customConfirm.style.display = 'none';
+            if (confirmCallback) {
+                confirmCallback(false);
+                confirmCallback = null;
+            }
+        }
+
+        // Fungsi untuk menampilkan notifikasi kustom
+        function showNotification(message, type = 'info') {
+            // Setel ikon berdasarkan jenis notifikasi
+            switch(type) {
+                case 'success':
+                    notificationIcon.className = 'notification-icon bi bi-check-circle-fill';
+                    customNotification.className = 'custom-notification notification-success';
+                    break;
+                case 'error':
+                    notificationIcon.className = 'notification-icon bi bi-exclamation-circle-fill';
+                    customNotification.className = 'custom-notification notification-error';
+                    break;
+                case 'warning':
+                    notificationIcon.className = 'notification-icon bi bi-exclamation-triangle-fill';
+                    customNotification.className = 'custom-notification notification-warning';
+                    break;
+                default:
+                    notificationIcon.className = 'notification-icon bi bi-info-circle-fill';
+                    customNotification.className = 'custom-notification notification-info';
+            }
+            
+            // Setel pesan
+            notificationMessage.textContent = message;
+            
+            // Tampilkan notifikasi
+            customNotification.classList.add('show');
+            
+            // Sembunyikan setelah 5 detik
+            setTimeout(() => {
+                customNotification.classList.remove('show');
+            }, 5000);
+        }
+
+        // Fungsi untuk menangani pemilihan file
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.type === 'application/json' || file.name.endsWith('.json')) {
+                    selectedFile = file;
+                    fileNameElement.textContent = file.name;
+                    showNotification('File soal berhasil dipilih', 'success');
+                    
+                    // Validasi struktur file JSON
+                    validateJsonFile(file);
+                } else {
+                    showNotification('Harap pilih file JSON yang valid', 'error');
+                    jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                }
+            }
+        }
+
+        // Fungsi untuk memvalidasi struktur file JSON
+        async function validateJsonFile(file) {
+            try {
+                const fileContent = await readFileAsText(file);
+                const data = JSON.parse(fileContent);
+                
+                if (!data.questions || !Array.isArray(data.questions)) {
+                    showNotification('Format file JSON tidak valid. Pastikan file memiliki properti "questions" yang berupa array.', 'error');
+                    selectedFile = null;
+                    jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                    return false;
+                }
+                
+                // Validasi setiap pertanyaan
+                for (let i = 0; i < data.questions.length; i++) {
+                    const question = data.questions[i];
+                    
+                    if (!question.question || !question.type) {
+                        showNotification(`Pertanyaan #${i+1} tidak memiliki properti yang diperlukan (question, type)`, 'error');
+                        selectedFile = null;
+                        jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                        return false;
+                    }
+                    
+                    // Validasi berdasarkan tipe pertanyaan
+                    if (question.type === 'multiple-choice') {
+                        if (!question.options || !Array.isArray(question.options) || question.correctAnswer === undefined) {
+                            showNotification(`Pertanyaan pilihan ganda #${i+1} tidak memiliki opsi atau jawaban benar yang valid`, 'error');
+                            selectedFile = null;
+                            jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            return false;
+                        }
+                    } else if (question.type === 'essay') {
+                        if (!question.keywords || !Array.isArray(question.keywords)) {
+                            showNotification(`Pertanyaan essay #${i+1} tidak memiliki kata kunci yang valid`, 'error');
+                            selectedFile = null;
+                            jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            return false;
+                        }
+                    } else if (question.type === 'keyword') {
+                        if (!question.answer) {
+                            showNotification(`Pertanyaan kata kunci #${i+1} tidak memiliki jawaban yang valid`, 'error');
+                            selectedFile = null;
+                            jsonFileInput.value = '';
+                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            return false;
+                        }
+                    }
+                }
+                
+                showNotification('Struktur file JSON valid', 'success');
+                return true;
+            } catch (error) {
+                console.error('Error validating JSON file:', error);
+                showNotification('Gagal memvalidasi file JSON. Pastikan formatnya benar.', 'error');
+                selectedFile = null;
+                jsonFileInput.value = '';
+                fileNameElement.textContent = 'Tidak ada file dipilih';
+                return false;
+            }
+        }
+
+        // Fungsi untuk membaca file sebagai teks
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = event => resolve(event.target.result);
+                reader.onerror = error => reject(error);
+                
+                reader.readAsText(file);
+            });
+        }
+
+        // Fungsi untuk mengacak array (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Fungsi untuk memulai quiz
+        async function startQuiz() {
+            studentName = document.getElementById('student-name').value.trim();
+            studentClass = document.getElementById('student-class').value.trim();
+            
+            if (!studentName || !studentClass) {
+                showNotification('Harap masukkan nama dan kelas terlebih dahulu!', 'warning');
+                return;
+            }
+            
+            // Tampilkan notifikasi
+            showNotification('Memuat soal...', 'info');
+            
+            // Memuat dan mengacak soal
+            const quizDataRaw = await loadQuizData();
+            
+            if (quizDataRaw.questions.length === 0) {
+                showNotification('Tidak ada soal yang dapat dimuat', 'error');
+                return;
+            }
+            
+            // Acak urutan soal
+            quizData = shuffleArray(quizDataRaw.questions);
+            
+            introElement.style.display = 'none';
+            questionsElement.style.display = 'block';
+            navigationElement.style.display = 'block';
+            progressContainer.style.display = 'block';
+            
+            // Inisialisasi array jawaban user
+            userAnswers = new Array(quizData.length).fill(null);
+            
+            showQuestion(currentQuestion);
+            updateNavigation();
+            updateProgressBar();
+            
+            showNotification('quiz dimulai! Jawab semua soal dengan jujur.', 'success');
+            
+            // Setup keamanan setelah quiz dimulai
+            setupSecurityMeasures();
+        }
+
+        // Fungsi untuk memuat data quiz
+        async function loadQuizData() {
+            try {
+                let data;
+                
+                if (selectedFile) {
+                    // Gunakan file yang dipilih pengguna
+                    const fileContent = await readFileAsText(selectedFile);
+                    data = JSON.parse(fileContent);
+                } else {
+                    // Gunakan file default
+                    const response = await fetch('json/questions.json');
+                    if (!response.ok) {
+                        throw new Error('Gagal memuat file soal default');
+                    }
+                    data = await response.json();
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error loading quiz data:', error);
+                showNotification('Gagal memuat soal. Pastikan format file benar.', 'error');
+                return { questions: [] };
+            }
+        }
+
+        // Fungsi untuk menampilkan soal
+        function showQuestion(index) {
+            const question = quizData[index];
+            let questionHTML = '';
+            
+            questionHTML += `<div class="question comic-panel">`;
+            questionHTML += `<span class="question-counter">Soal ${index + 1}/${quizData.length}</span>`;
+            questionHTML += `<p class="fw-bold">${question.question}</p>`;
+            
+            if (question.type === 'multiple-choice') {
+                questionHTML += `<div class="options">`;
+                // Acak urutan pilihan jawaban
+                const shuffledOptions = shuffleArray([...question.options]);
+                
+                shuffledOptions.forEach((option, i) => {
+                    const isChecked = userAnswers[index] === option ? 'checked' : '';
+                    questionHTML += `
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="answer-${index}" id="option-${index}-${i}" value="${option}" ${isChecked}>
+                            <label class="form-check-label" for="option-${index}-${i}">
+                                ${option}
+                            </label>
+                        </div>
+                    `;
+                });
+                questionHTML += `</div>`;
+            } else if (question.type === 'essay' || question.type === 'keyword') {
+                const answerText = userAnswers[index] || '';
+                questionHTML += `<textarea class="form-control" id="essay-answer-${index}" placeholder="Ketik jawaban Anda di sini..." rows="4">${answerText}</textarea>`;
+            }
+            
+            questionHTML += `</div>`;
+            
+            questionsElement.innerHTML = questionHTML;
+            
+            // Tambahkan event listener untuk input
+            if (question.type === 'multiple-choice') {
+                const radioButtons = questionsElement.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        userAnswers[index] = e.target.value;
+                    });
+                });
+            } else if (question.type === 'essay' || question.type === 'keyword') {
+                const textarea = questionsElement.querySelector('textarea');
+                textarea.addEventListener('input', (e) => {
+                    userAnswers[index] = e.target.value;
+                });
+                
+                // Isi textarea jika sudah ada jawaban
+                if (userAnswers[index]) {
+                    textarea.value = userAnswers[index];
+                }
+            }
+        }
+
+        // Fungsi untuk memperbarui progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Fungsi untuk navigasi pertanyaan
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateNavigation();
+                updateProgressBar();
+            }
+        }
+
+        function showNextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateNavigation();
+                updateProgressBar();
+            }
+        }
+
+        // Fungsi untuk mengirim quiz
+        function submitQuiz() {
+            // Konfirmasi sebelum submit menggunakan konfirmasi kustom
+            showConfirm(
+                "Konfirmasi", 
+                "Apakah Anda yakin ingin menyelesaikan quiz? Setelah disubmit, Anda tidak dapat mengubah jawaban.",
+                function(confirmed) {
+                    if (confirmed) {
+                        showResults();
+                        isQuizFinished = true;
+                    }
+                }
+            );
+        }
+
+        // Fungsi untuk memeriksa jawaban multiple-choice
+        function checkMultipleChoiceAnswer(question, userAnswer) {
+            // Dapatkan jawaban yang benar
+            const correctAnswer = question.options[question.correctAnswer];
+            return userAnswer === correctAnswer;
+        }
+
+        // Fungsi untuk memeriksa jawaban essay
+        function checkEssayAnswer(question, userAnswer) {
+            if (!userAnswer) return false;
+            
+            const answerLower = userAnswer.toLowerCase();
+            return question.keywords.some(keyword => 
+                answerLower.includes(keyword.toLowerCase())
+            );
+        }
+
+        // Fungsi untuk memeriksa jawaban keyword
+        function checkKeywordAnswer(question, userAnswer) {
+            if (!userAnswer) return false;
+            return userAnswer.toLowerCase().trim() === question.answer.toLowerCase();
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function showResults() {
+            isQuizFinished = true;
+            questionsElement.style.display = 'none';
+            navigationElement.style.display = 'none';
+            progressContainer.style.display = 'none';
+            resultsElement.style.display = 'block';
+            
+            // Tampilkan data diri di hasil
+            document.getElementById('result-name').textContent = studentName;
+            document.getElementById('result-class').textContent = studentClass;
+            violationCountElement.textContent = securityViolations;
+            
+            // Hitung skor
+            score = 0;
+            let correctAnswers = 0;
+            let wrongAnswers = 0;
+            
+            quizData.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                let isCorrect = false;
+                
+                switch (question.type) {
+                    case 'multiple-choice':
+                        isCorrect = checkMultipleChoiceAnswer(question, userAnswer);
+                        break;
+                    case 'essay':
+                        isCorrect = checkEssayAnswer(question, userAnswer);
+                        break;
+                    case 'keyword':
+                        isCorrect = checkKeywordAnswer(question, userAnswer);
+                        break;
+                    default:
+                        console.error(`Tipe pertanyaan tidak dikenali: ${question.type}`);
+                        isCorrect = false;
+                }
+                
+                if (isCorrect) {
+                    score++;
+                    correctAnswers++;
+                } else {
+                    wrongAnswers++;
+                }
+            });
+            
+            // Tampilkan skor
+            document.getElementById('score').textContent = score;
+            document.getElementById('total-questions').textContent = quizData.length;
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('wrong-answers').textContent = wrongAnswers;
+            
+            // Tampilkan notifikasi berdasarkan skor
+            const percentage = (score / quizData.length) * 100;
+            let message, type;
+            
+            if (percentage >= 80) {
+                message = `Selamat! Anda mendapatkan skor ${score}/${quizData.length}`;
+                type = 'success';
+            } else if (percentage >= 60) {
+                message = `Bagus! Anda mendapatkan skor ${score}/${quizData.length}`;
+                type = 'info';
+            } else {
+                message = `Anda mendapatkan skor ${score}/${quizData.length}. Tetap semangat belajar!`;
+                type = 'warning';
+            }
+            
+            showNotification(message, type);
+
+            sendResultsToDiscord();
+        }
+
+        function checkSecurityViolations() {
+            if (securityViolations >= 5 && !isQuizFinished) {
+                showResults();
+                sendResultsToDiscord();
+            }
+        }
+
+        // Fungsi untuk melihat jawaban
+        function viewAnswers() {
+            // Tampilkan ulasan jawaban
+            answerReviewElement.style.display = 'block';
+            viewAnswersBtn.style.display = 'none';
+            
+            let reviewHTML = '<h3><i class="bi bi-list-check"></i> Ulasan Jawaban</h3>';
+            
+            quizData.forEach((question, index) => {
+                reviewHTML += `<div class="comic-panel mb-3">`;
+                reviewHTML += `<h4>Soal ${index + 1}: ${question.question}</h4>`;
+                
+                const userAnswer = userAnswers[index];
+                let isCorrect = false;
+                let correctAnswerText = '';
+                
+                switch (question.type) {
+                    case 'multiple-choice':
+                        correctAnswerText = question.options[question.correctAnswer];
+                        isCorrect = userAnswer === correctAnswerText;
+                        reviewHTML += `<p><strong>Jawaban Anda:</strong> ${userAnswer !== null ? userAnswer : 'Tidak dijawab'}</p>`;
+                        reviewHTML += `<p><strong>Jawaban Benar:</strong> ${correctAnswerText}</p>`;
+                        break;
+                    case 'essay':
+                        isCorrect = userAnswer && checkEssayAnswer(question, userAnswer);
+                        reviewHTML += `<p><strong>Jawaban Anda:</strong> ${userAnswer || 'Tidak dijawab'}</p>`;
+                        reviewHTML += `<p><strong>Kata kunci yang dicari:</strong> ${question.keywords.join(', ')}</p>`;
+                        break;
+                    case 'keyword':
+                        correctAnswerText = question.answer;
+                        isCorrect = userAnswer && checkKeywordAnswer(question, userAnswer);
+                        reviewHTML += `<p><strong>Jawaban Anda:</strong> ${userAnswer || 'Tidak dijawab'}</p>`;
+                        reviewHTML += `<p><strong>Jawaban Benar:</strong> ${correctAnswerText}</p>`;
+                        break;
+                }
+                
+                reviewHTML += `<p><strong>Status:</strong> <span class="${isCorrect ? 'text-success' : 'text-danger'}">${isCorrect ? 'Benar' : 'Salah'}</span></p>`;
+                reviewHTML += `</div>`;
+            });
+            
+            answerReviewElement.innerHTML = reviewHTML;
+        }
+
+        // Fungsi untuk mengirim hasil ke Discord
+        async function sendResultsToDiscord() {
+            try {
+                if (checkSecurityViolations(), securityViolations >= 5 && !isQuizFinished) {
+                        setTimeout(() => {
+                             showNotification('Anda telah mencapai batas maksimal pelanggaran keamanan! quiz akan dikirim otomatis.', 'error');
+                        }, 3000);
+                    }
+                setTimeout(() => {
+                    if (isQuizFinished) {
+                        showNotification('Mengirim hasil ke Discord...', 'info');
+                    }
+                }, 6000);
+                sendDiscordBtn.disabled = true;
+                discordStatusElement.innerHTML = '<i class="bi bi-hourglass-split"></i> Mengirim hasil...';
+                
+                // Data yang akan dikirim
+                const data = {
+                    embeds: [
+                        {
+                            title: `Hasil quiz dari ${name}`,
+                            color: 0x6f42c1, // Warna ungu
+                            fields: [
+                                {
+                                    name: "Quiz",
+                                    value: selectedFile ? selectedFile.name : 'Default',
+                                    inline: true
+                                },
+                                {
+                                    name: "Kelas",
+                                    value: studentClass,
+                                    inline: true
+                                },
+                                {
+                                    name: "Skor",
+                                    value: `${score}/${quizData.length}`,
+                                    inline: true
+                                },
+                                {
+                                    name: "Jawaban Benar",
+                                    value: document.getElementById('correct-answers').textContent,
+                                    inline: true
+                                },
+                                {
+                                    name: "Jawaban Salah",
+                                    value: document.getElementById('wrong-answers').textContent,
+                                    inline: true
+                                },
+                                {
+                                    name: "Pelanggaran Keamanan",
+                                    value: securityViolations.toString(),
+                                    inline: true
+                                }
+                            ],
+                            timestamp: new Date().toISOString(),
+                            footer: {
+                                text: `quiz ${selectedFile ? selectedFile.name : 'Default'}`
+                            }
+                        }
+                    ]
+                };
+                
+                const response = await fetch(DISCORD_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    setTimeout(() => {
+                        showNotification('Hasil berhasil dikirim ke Discord!', 'success');
+                        discordStatusElement.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Berhasil dikirim!';
+                    }, 8000);
+                } else {
+                    throw new Error('Gagal mengirim ke Discord');
+                }
+            } catch (error) {
+                console.error('Error sending to Discord:', error);
+                showNotification('Gagal mengirim hasil ke Discord', 'error');
+                discordStatusElement.innerHTML = '<i class="bi bi-exclamation-circle-fill text-danger"></i> Gagal mengirim!';
+            } finally {
+                setTimeout(() => {
+                    sendDiscordBtn.disabled = false;
+                }, 5000);
+            }
+        }
+
+        // Fungsi untuk memulai ulang quiz
+        function restartQuiz() {
+            isQuizFinished = false;
+            currentQuestion = 0;
+            userAnswers = [];
+            score = 0;
+            securityViolations = 0;
+            devToolsOpen = false;
+            selectedFile = null;
+            
+            resultsElement.style.display = 'none';
+            answerReviewElement.style.display = 'none';
+            introElement.style.display = 'block';
+            viewAnswersBtn.style.display = 'inline-block';
+            
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-class').value = '';
+            document.getElementById('discord-status').textContent = '';
+            jsonFileInput.value = '';
+            fileNameElement.textContent = 'Tidak ada file dipilih';
+            
+            showNotification('quiz telah direset. Silakan isi data diri Anda kembali.', 'info');
+        }
+
+        // Setup security measures
+        function setupSecurityMeasures() {
+            // Mencegah klik kanan
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showNotification('Klik kanan dinonaktifkan untuk mencegah kecurangan', 'warning');
+                securityViolations++;
+                violationCountElement.textContent = securityViolations;
+                return false;
+                checkSecurityViolations();
+            });
+
+            // Mencegah salin, paste, cut
+            document.addEventListener('copy', function(e) {
+                e.preventDefault();
+                showNotification('Fitur salin dinonaktifkan untuk mencegah kecurangan', 'warning');
+                securityViolations++;
+                violationCountElement.textContent = securityViolations;
+                return false;
+                checkSecurityViolations();
+            });
+
+            document.addEventListener('paste', function(e) {
+                e.preventDefault();
+                showNotification('Fitur tempel dinonaktifkan untuk mencegah kecurangan', 'warning');
+                securityViolations++;
+                violationCountElement.textContent = securityViolations;
+                return false;
+                checkSecurityViolations();
+            });
+
+            document.addEventListener('cut', function(e) {
+                e.preventDefault();
+                showNotification('Fitur potong dinonaktifkan untuk mencegah kecurangan', 'warning');
+                securityViolations++;
+                violationCountElement.textContent = securityViolations;
+                return false;
+                checkSecurityViolations();
+            });
+
+            // Deteksi ketika tab/window tidak aktif
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    showNotification('Jangan meninggalkan halaman quiz!', 'warning');
+                    securityViolations++;
+                    violationCountElement.textContent = securityViolations;
+                }
+                checkSecurityViolations();
+            });
+
+            // Timer untuk mendeteksi inactive (meninggalkan quiz)
+            resetInactivityTimer();
+            
+            // Event untuk reset timer inactivity
+            document.addEventListener('mousemove', resetInactivityTimer);
+            document.addEventListener('keypress', resetInactivityTimer);
+            document.addEventListener('click', resetInactivityTimer);
+            document.addEventListener('scroll', resetInactivityTimer);
+            document.addEventListener('touchstart', resetInactivityTimer);
+        }
+
+        // Fungsi untuk reset timer inactivity
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            checkSecurityViolations();
+            // Set timer untuk 30 detik - jika tidak ada aktivitas dalam 30 detik, tampilkan peringatan
+            inactivityTimer = setTimeout(function() {
+                showNotification('Tidak ada aktivitas terdeteksi. Apakah Anda masih mengerjakan quiz?', 'warning');
+                securityViolations++;
+                violationCountElement.textContent = securityViolations;
+            }, 30000);
+        }
+    </script>
+</body>
+</html>

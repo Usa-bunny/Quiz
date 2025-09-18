@@ -1,0 +1,60 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "question": "Apa huruf hiragana untuk suku 'ka'?",
+      "options": ["か", "き", "く", "け"],
+      "correctAnswer": 0
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Apa huruf katakana untuk suku 'shi'?",
+      "options": ["シ", "チ", "ツ", "ソ"],
+      "correctAnswer": 0
+    },
+    {
+      "type": "essay",
+      "question": "Jelaskan perbedaan antara Hiragana dan Katakana!",
+      "keywords": ["hiragana", "katakana", "asli jepang", "kata serapan", "fonetik"]
+    },
+    {
+      "type": "keyword",
+      "question": "Apa huruf hiragana untuk 'a'?",
+      "answer": "あ"
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Manakah yang merupakan huruf katakana?",
+      "options": ["あ", "い", "ア", "う"],
+      "correctAnswer": 2
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Apa huruf hiragana untuk suku 'tsu'?",
+      "options": ["た", "ち", "つ", "て"],
+      "correctAnswer": 2
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Apa huruf katakana untuk suku 'fu'?",
+      "options": ["ハ", "ヒ", "フ", "ヘ"],
+      "correctAnswer": 2
+    },
+    {
+      "type": "keyword",
+      "question": "Apa huruf katakana untuk 'o'?",
+      "answer": "オ"
+    },
+    {
+      "type": "essay",
+      "question": "Jelaskan kapan menggunakan Hiragana dan kapan menggunakan Katakana!",
+      "keywords": ["kata asli", "partikel", "kata serapan", "nama asing", "penekanan"]
+    },
+    {
+      "type": "multiple-choice",
+      "question": "Manakah yang merupakan huruf hiragana?",
+      "options": ["カ", "キ", "く", "ケ"],
+      "correctAnswer": 2
+    }
+  ]
+}

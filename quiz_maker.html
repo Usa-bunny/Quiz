@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaker - Pembuat Soal Kuis</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #20c997;
+            --accent-color: #fd7e14;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: var(--dark-color);
+            padding: 20px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e9ecef" stroke-width="0.5"/></svg>');
+        }
+        
+        .comic-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            border: 3px solid var(--dark-color);
+            padding: 25px;
+            background-color: #fff;
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border-radius: 15px;
+        }
+        
+        h1, h2, h3 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .comic-panel {
+            border: 2px solid var(--dark-color);
+            padding: 20px;
+            background-color: #fff;
+            position: relative;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.05);
+        }
+        
+        .comic-effect {
+            box-shadow: 4px 4px 0px var(--dark-color);
+            transition: all 0.2s;
+            margin: 5px;
+            border: 2px solid var(--dark-color);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .comic-effect:hover {
+            box-shadow: 2px 2px 0px var(--dark-color);
+            transform: translate(2px, 2px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+        }
+        
+        .question-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .badge-mc {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge-keyword {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .badge-essay {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .quiz-card {
+            border: 2px solid var(--dark-color);
+            border-radius: 10px;
+            transition: all 0.3s;
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+        
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.15);
+        }
+        
+        .quiz-card .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .create-quiz-card {
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+            background-color: #f8f9fa;
+        }
+        
+        .create-quiz-card i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border: 2px solid var(--dark-color);
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--dark-color);
+            border: 2px solid var(--dark-color);
+            margin-right: 5px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .option-input {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .question-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--dark-color);
+            border-radius: 8px;
+            background-color: #fff;
+            position: relative;
+        }
+        
+        .question-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 2px solid var(--dark-color);
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+            padding: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        #quiz-name-input {
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        /* Custom notification */
+        .custom-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 350px;
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--dark-color);
+            border-radius: 8px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+        
+        .custom-notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .notification-success .notification-header {
+            background-color: var(--secondary-color);
+        }
+        
+        .notification-error .notification-header {
+            background-color: var(--danger-color);
+        }
+        
+        .notification-warning .notification-header {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .notification-info .notification-header {
+            background-color: var(--primary-color);
+        }
+        
+        .notification-body {
+            padding: 15px;
+            background-color: white;
+        }
+        
+        .close-notification {
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        /* Manga speech bubble */
+        .speech-bubble {
+            position: relative;
+            background: #fff;
+            border-radius: 10px;
+            border: 2px solid var(--dark-color);
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: -15px;
+            border-width: 0 15px 15px 15px;
+            border-style: solid;
+            border-color: #fff transparent;
+            display: block;
+            width: 0;
+        }
+        
+        .speech-bubble:before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: -18px;
+            border-width: 0 17px 17px 17px;
+            border-style: solid;
+            border-color: var(--dark-color) transparent;
+            display: block;
+            width: 0;
+        }
+        
+        /* Animation classes */
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        /* Action buttons */
+        .action-buttons {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: none;
+        }
+        
+        .question-item:hover .action-buttons {
+            display: block;
+        }
+        
+        .btn-xs {
+            padding: 0.1rem 0.4rem;
+            font-size: 0.7rem;
+            border-radius: 0.2rem;
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+    
+    <div class="comic-container">
+        <!-- Halaman Daftar Quiz -->
+        <div id="quizzes-page">
+            <h1 class="mb-4 animate__animated animate__bounceIn">QuizMaker</h1>
+            <p class="text-center mb-4">Buat dan kelola kuis dengan berbagai tipe soal</p>
+            
+            <div class="row" id="quizzes-container">
+                <!-- Kartu Tambah Quiz Baru -->
+                <div class="col-md-4 mb-4">
+                    <div class="quiz-card create-quiz-card comic-effect" data-bs-toggle="modal" data-bs-target="#createQuizModal">
+                        <div>
+                            <i class="fas fa-plus-circle"></i>
+                            <h5>Tambah Quiz Baru</h5>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Daftar Quiz akan dimuat di sini secara dinamis -->
+            </div>
+        </div>
+        
+        <!-- Halaman Pembuatan Quiz (Awalnya Disembunyikan) -->
+        <div id="quiz-creation-page" style="display: none;">
+            <div class="sticky-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 id="quiz-title">Quiz Baru</h2>
+                    <div>
+                        <span class="badge bg-primary comic-effect" id="question-count-badge">Soal: 0</span>
+                        <button class="btn btn-sm btn-success comic-effect" id="btn-save-quiz"><i class="fas fa-save"></i> Simpan Quiz</button>
+                        <button class="btn btn-sm btn-warning comic-effect" id="btn-back-to-quizzes"><i class="fas fa-arrow-left"></i> Kembali</button>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <input type="text" id="quiz-name-input" placeholder="Nama Quiz" class="form-control">
+                </div>
+            </div>
+            
+            <div class="comic-panel mt-4">
+                <ul class="nav nav-tabs" id="quizTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="create-tab" data-bs-toggle="tab" data-bs-target="#create" type="button" role="tab">Buat Soal</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="create-fast-tab" data-bs-toggle="tab" data-bs-target="#create-fast" type="button" role="tab">Buat Cepat</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content mt-3">
+                    <!-- Tab Buat Soal -->
+                    <div class="tab-pane fade show active" id="create" role="tabpanel">
+                        <div class="user-data">
+                            <div class="mb-3">
+                                <label for="question-type" class="form-label">Tipe Soal:</label>
+                                <select id="question-type" class="form-select">
+                                    <option value="multiple-choice">Multiple Choice</option>
+                                    <option value="keyword">Keyword</option>
+                                    <option value="essay">Essay</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="question-text" class="form-label">Pertanyaan:</label>
+                                <textarea id="question-text" rows="3" placeholder="Masukkan pertanyaan" class="form-control"></textarea>
+                            </div>
+                            
+                            <div id="mc-options">
+                                <label class="form-label">Opsi Jawaban (Centang jawaban yang benar):</label>
+                                <div id="options-container">
+                                    <div class="option-input">
+                                        <input type="radio" name="correct-answer" value="0" class="form-check-input">
+                                        <input type="text" placeholder="Opsi jawaban 1" class="form-control">
+                                        <button class="btn btn-sm btn-warning remove-option"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                    <div class="option-input">
+                                        <input type="radio" name="correct-answer" value="1" class="form-check-input">
+                                        <input type="text" placeholder="Opsi jawaban 2" class="form-control">
+                                        <button class="btn btn-sm btn-warning remove-option"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                                <button id="add-option" class="btn btn-primary comic-effect mt-2"><i class="fas fa-plus"></i> Tambah Opsi</button>
+                            </div>
+                            
+                            <div id="keyword-option" class="mt-3" style="display: none;">
+                                <label for="keyword-answer" class="form-label">Jawaban yang Benar:</label>
+                                <input type="text" id="keyword-answer" placeholder="Masukkan jawaban yang benar" class="form-control">
+                            </div>
+                            
+                            <div id="essay-options" class="mt-3" style="display: none;">
+                                <label for="essay-keywords" class="form-label">Kata Kunci (Pisahkan dengan koma):</label>
+                                <input type="text" id="essay-keywords" placeholder="Contoh: hiragana, katakana, fonetik" class="form-control">
+                            </div>
+                        </div>
+                        <button id="btn-add-question" class="btn btn-success comic-effect mt-3"><i class="fas fa-plus-circle"></i> Tambah Soal</button>
+                    </div>
+                    
+                    <!-- Tab Buat Cepat -->
+                    <div class="tab-pane fade" id="create-fast" role="tabpanel">
+                        <div class="user-data">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label for="fast-mc-count" class="form-label">Jumlah Multiple Choice:</label>
+                                    <input type="number" id="fast-mc-count" min="0" value="5" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="fast-keyword-count" class="form-label">Jumlah Keyword:</label>
+                                    <input type="number" id="fast-keyword-count" min="0" value="3" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="fast-essay-count" class="form-label">Jumlah Essay:</label>
+                                    <input type="number" id="fast-essay-count" min="0" value="2" class="form-control">
+                                </div>
+                            </div>
+                            
+                            <div id="fast-questions-container">
+                                <!-- Diisi secara dinamis oleh JavaScript -->
+                            </div>
+                            
+                            <button id="btn-generate-questions" class="btn btn-primary comic-effect mt-3"><i class="fas fa-cog"></i> Generate Soal</button>
+                            <button id="btn-add-all-questions" class="btn btn-success comic-effect mt-3" style="display: none;"><i class="fas fa-plus-circle"></i> Tambah Semua Soal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comic-panel">
+                <h3>Soal yang Telah Dibuat</h3>
+                <div id="questions-list" class="question-list">
+                    <div id="no-questions-message" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada soal yang dibuat.</p>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <button id="btn-download" class="btn btn-primary comic-effect" disabled><i class="fas fa-download"></i> Download JSON</button>
+                    <button id="btn-clear-all" class="btn btn-warning comic-effect"><i class="fas fa-trash"></i> Hapus Semua Soal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Create Quiz -->
+    <div class="modal fade" id="createQuizModal" tabindex="-1" aria-labelledby="createQuizModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content comic-effect">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createQuizModalLabel">Buat Quiz Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="new-quiz-name" class="form-label">Nama Quiz</label>
+                        <input type="text" class="form-control" id="new-quiz-name" placeholder="Masukkan nama quiz">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary comic-effect" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary comic-effect" id="btn-create-quiz">Buat Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Rename Quiz -->
+    <div class="modal fade" id="renameQuizModal" tabindex="-1" aria-labelledby="renameQuizModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content comic-effect">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="renameQuizModalLabel">Ganti Nama Quiz</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rename-quiz-name" class="form-label">Nama Baru Quiz</label>
+                        <input type="text" class="form-control" id="rename-quiz-name" placeholder="Masukkan nama baru quiz">
+                        <input type="hidden" id="rename-quiz-id">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary comic-effect" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary comic-effect" id="btn-rename-quiz">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirm Delete -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content comic-effect">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteConfirmModalLabel">Konfirmasi Hapus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah Anda yakin ingin menghapus quiz "<span id="delete-quiz-name"></span>"?</p>
+                    <p class="text-danger">Tindakan ini tidak dapat dibatalkan!</p>
+                    <input type="hidden" id="delete-quiz-id">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary comic-effect" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger comic-effect" id="btn-confirm-delete">Hapus Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Variabel state
+            let questions = [];
+            let currentQuizId = null;
+            let currentQuizName = "Quiz Baru";
+            let unsavedChanges = false;
+            
+            // Inisialisasi
+            loadQuizzes();
+            updateQuestionCounter();
+            updateQuestionsList();
+            
+            // Event Listeners
+            $('#question-type').change(toggleQuestionOptions);
+            $('#add-option').click(addOption);
+            $('#btn-add-question').click(addQuestion);
+            $('#btn-save-quiz').click(saveQuiz);
+            $('#btn-back-to-quizzes').click(backToQuizzes);
+            $('#btn-download').click(downloadJSON);
+            $('#btn-clear-all').click(clearAllQuestions);
+            $('#btn-create-quiz').click(createNewQuiz);
+            $('#btn-generate-questions').click(generateFastQuestions);
+            $('#btn-add-all-questions').click(addAllFastQuestions);
+            $('#btn-rename-quiz').click(renameQuiz);
+            $('#btn-confirm-delete').click(deleteQuiz);
+            
+            // Delegasi event untuk menghapus opsi
+            $('#options-container').on('click', '.remove-option', function(e) {
+                if ($('#options-container').children().length > 2) {
+                    $(this).parent().remove();
+                    updateOptionIndexes();
+                }
+            });
+            
+            // Tampilkan peringatan jika ada perubahan yang belum disimpan
+            window.addEventListener('beforeunload', function(e) {
+                if (unsavedChanges) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+            
+            // Fungsi untuk menampilkan notifikasi
+            function showNotification(message, type = 'info', duration = 5000) {
+                const notification = $(`
+                    <div class="custom-notification notification-${type}">
+                        <div class="notification-header">
+                            <span class="notification-title">${type.charAt(0).toUpperCase() + type.slice(1)}</span>
+                            <span class="close-notification">&times;</span>
+                        </div>
+                        <div class="notification-body">
+                            ${message}
+                        </div>
+                    </div>
+                `);
+                
+                $('#notification-container').append(notification);
+                
+                // Animasi masuk
+                setTimeout(() => {
+                    notification.addClass('show');
+                }, 100);
+                
+                // Event untuk menutup notifikasi
+                notification.find('.close-notification').click(function() {
+                    hideNotification(notification);
+                });
+                
+                // Otomatis tutup setelah durasi tertentu
+                if (duration > 0) {
+                    setTimeout(() => {
+                        hideNotification(notification);
+                    }, duration);
+                }
+                
+                return notification;
+            }
+            
+            function hideNotification(notification) {
+                notification.removeClass('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }
+            
+            // Fungsi untuk memuat daftar quiz dari localStorage
+            function loadQuizzes() {
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                const quizzesContainer = $('#quizzes-container');
+                
+                // Hapus semua kartu quiz kecuali yang pertama (tambah quiz baru)
+                quizzesContainer.children().not(':first').remove();
+                
+                if (savedQuizzes.length === 0) {
+                    // Tampilkan pesan jika tidak ada quiz
+                    quizzesContainer.after(`
+                        <div class="col-12">
+                            <div class="empty-state">
+                                <i class="fas fa-tired"></i>
+                                <p>Belum ada quiz yang dibuat. Buat quiz pertama Anda!</p>
+                            </div>
+                        </div>
+                    `);
+                    return;
+                }
+                
+                // Tambahkan setiap quiz ke container
+                savedQuizzes.forEach((quiz, index) => {
+                    const quizCard = `
+                        <div class="col-md-4 mb-4">
+                            <div class="card quiz-card animate-pop h-100" data-id="${index}">
+                                <div class="card-header text-truncate fw-bold">
+                                    ${quiz.name}
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text mb-1">
+                                        ${quiz.questions.length} soal
+                                    </p>
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            Terakhir diubah: ${formatDate(quiz.updatedAt)}
+                                        </small>
+                                    </p>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                                        <button class="btn btn-sm btn-outline-primary comic-effect btn-edit-quiz" 
+                                                data-id="${index}" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger comic-effect btn-delete-quiz" 
+                                                data-id="${index}" data-name="${quiz.name}" title="Hapus">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success comic-effect btn-download-quiz" 
+                                                data-id="${index}" title="Download">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info comic-effect btn-rename-quiz" 
+                                                data-id="${index}" data-name="${quiz.name}" title="Rename">
+                                            <i class="fas fa-i-cursor"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    quizzesContainer.append(quizCard);
+                });
+                
+                // Tambahkan event listeners untuk tombol
+                $('.btn-edit-quiz').click(function() {
+                    const quizId = $(this).data('id');
+                    editQuiz(quizId);
+                });
+                
+                $('.btn-delete-quiz').click(function() {
+                    const quizId = $(this).data('id');
+                    const quizName = $(this).data('name');
+                    showDeleteConfirm(quizId, quizName);
+                });
+                
+                $('.btn-download-quiz').click(function() {
+                    const quizId = $(this).data('id');
+                    downloadSingleQuiz(quizId);
+                });
+                
+                $('.btn-rename-quiz').click(function() {
+                    const quizId = $(this).data('id');
+                    const quizName = $(this).data('name');
+                    showRenameModal(quizId, quizName);
+                });
+            }
+            
+            // Fungsi untuk memformat tanggal
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            // Fungsi untuk menampilkan modal konfirmasi hapus
+            function showDeleteConfirm(quizId, quizName) {
+                $('#delete-quiz-name').text(quizName);
+                $('#delete-quiz-id').val(quizId);
+                $('#deleteConfirmModal').modal('show');
+            }
+            
+            // Fungsi untuk menghapus quiz
+            function deleteQuiz() {
+                const quizId = $('#delete-quiz-id').val();
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                
+                if (quizId >= 0 && quizId < savedQuizzes.length) {
+                    // Hapus quiz dari array
+                    savedQuizzes.splice(quizId, 1);
+                    
+                    // Simpan kembali ke localStorage
+                    localStorage.setItem('quizzes', JSON.stringify(savedQuizzes));
+                    
+                    // Tutup modal dan reload daftar quiz
+                    $('#deleteConfirmModal').modal('hide');
+                    loadQuizzes();
+                    
+                    showNotification('Quiz berhasil dihapus!', 'success');
+                } else {
+                    showNotification('Terjadi kesalahan saat menghapus quiz.', 'error');
+                }
+            }
+            
+            // Fungsi untuk menampilkan modal rename
+            function showRenameModal(quizId, quizName) {
+                $('#rename-quiz-name').val(quizName);
+                $('#rename-quiz-id').val(quizId);
+                $('#renameQuizModal').modal('show');
+            }
+            
+            // Fungsi untuk mengganti nama quiz
+            function renameQuiz() {
+                const quizId = $('#rename-quiz-id').val();
+                const newName = $('#rename-quiz-name').val().trim();
+                
+                if (!newName) {
+                    showNotification('Nama quiz tidak boleh kosong!', 'error');
+                    return;
+                }
+                
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                
+                if (quizId >= 0 && quizId < savedQuizzes.length) {
+                    // Ubah nama quiz
+                    savedQuizzes[quizId].name = newName;
+                    savedQuizzes[quizId].updatedAt = new Date().toISOString();
+                    
+                    // Simpan kembali ke localStorage
+                    localStorage.setItem('quizzes', JSON.stringify(savedQuizzes));
+                    
+                    // Tutup modal dan reload daftar quiz
+                    $('#renameQuizModal').modal('hide');
+                    loadQuizzes();
+                    
+                    showNotification('Nama quiz berhasil diubah!', 'success');
+                } else {
+                    showNotification('Terjadi kesalahan saat mengubah nama quiz.', 'error');
+                }
+            }
+            
+            // Fungsi untuk mengunduh quiz tertentu
+            function downloadSingleQuiz(quizId) {
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                
+                if (quizId >= 0 && quizId < savedQuizzes.length) {
+                    const quiz = savedQuizzes[quizId];
+                    const dataStr = JSON.stringify(quiz, null, 2);
+                    
+                    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                    const exportFileDefaultName = `${quiz.name.replace(/\s+/g, '_')}.json`;
+                    
+                    const linkElement = document.createElement('a');
+                    linkElement.setAttribute('href', dataUri);
+                    linkElement.setAttribute('download', exportFileDefaultName);
+                    linkElement.click();
+                    
+                    showNotification(`Quiz "${quiz.name}" berhasil diunduh!`, 'success');
+                } else {
+                    showNotification('Terjadi kesalahan saat mengunduh quiz.', 'error');
+                }
+            }
+            
+            // Fungsi untuk mengedit quiz
+            function editQuiz(quizId) {
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                
+                if (quizId >= 0 && quizId < savedQuizzes.length) {
+                    const quiz = savedQuizzes[quizId];
+                    
+                    // Set state saat ini
+                    currentQuizId = quizId;
+                    currentQuizName = quiz.name;
+                    questions = quiz.questions;
+                    
+                    // Update UI
+                    $('#quiz-title').text(quiz.name);
+                    $('#quiz-name-input').val(quiz.name);
+                    updateQuestionCounter();
+                    updateQuestionsList();
+                    
+                    // Beralih ke halaman pembuatan quiz
+                    $('#quizzes-page').hide();
+                    $('#quiz-creation-page').show();
+                    
+                    // Reset status perubahan yang belum disimpan
+                    unsavedChanges = false;
+                    
+                    showNotification(`Mengedit quiz "${quiz.name}"`, 'info');
+                } else {
+                    showNotification('Terjadi kesalahan saat memuat quiz.', 'error');
+                }
+            }
+            
+            // Fungsi untuk toggle opsi berdasarkan tipe soal
+            function toggleQuestionOptions() {
+                const type = $('#question-type').val();
+                
+                $('#mc-options').hide();
+                $('#keyword-option').hide();
+                $('#essay-options').hide();
+                
+                if (type === 'multiple-choice') {
+                    $('#mc-options').show();
+                } else if (type === 'keyword') {
+                    $('#keyword-option').show();
+                } else if (type === 'essay') {
+                    $('#essay-options').show();
+                }
+            }
+            
+            // Fungsi untuk menambah opsi jawaban multiple choice
+            function addOption() {
+                const optionCount = $('#options-container').children().length;
+                const optionDiv = $('<div class="option-input"></div>');
+                optionDiv.html(`
+                    <input type="radio" name="correct-answer" value="${optionCount}" class="form-check-input">
+                    <input type="text" placeholder="Opsi jawaban ${optionCount + 1}" class="form-control">
+                    <button class="btn btn-sm btn-warning remove-option"><i class="fas fa-trash"></i></button>
+                `);
+                $('#options-container').append(optionDiv);
+            }
+            
+            // Fungsi untuk memperbarui indeks opsi
+            function updateOptionIndexes() {
+                $('#options-container .option-input').each(function(index) {
+                    $(this).find('input[type="radio"]').val(index);
+                    $(this).find('input[type="text"]').attr('placeholder', `Opsi jawaban ${index + 1}`);
+                });
+            }
+            
+            // Fungsi untuk menambah soal
+            function addQuestion() {
+                const type = $('#question-type').val();
+                const questionText = $('#question-text').val().trim();
+                
+                if (!questionText) {
+                    showNotification('Masukkan pertanyaan!', 'error');
+                    $('#question-text').addClass('animate-shake');
+                    setTimeout(() => $('#question-text').removeClass('animate-shake'), 500);
+                    return;
+                }
+                
+                let questionData = {
+                    type: type,
+                    question: questionText
+                };
+                
+                if (type === 'multiple-choice') {
+                    const options = [];
+                    let correctAnswer = null;
+                    
+                    $('#options-container .option-input').each(function(index) {
+                        const textInput = $(this).find('input[type="text"]');
+                        const radio = $(this).find('input[type="radio"]');
+                        
+                        if (textInput.val().trim()) {
+                            options.push(textInput.val().trim());
+                            
+                            if (radio.is(':checked')) {
+                                correctAnswer = index;
+                            }
+                        }
+                    });
+                    
+                    if (options.length < 2) {
+                        showNotification('Multiple choice membutuhkan minimal 2 opsi!', 'error');
+                        return;
+                    }
+                    
+                    if (correctAnswer === null) {
+                        showNotification('Pilih jawaban yang benar!', 'error');
+                        return;
+                    }
+                    
+                    questionData.options = options;
+                    questionData.correctAnswer = correctAnswer;
+                    
+                } else if (type === 'keyword') {
+                    const answer = $('#keyword-answer').val().trim();
+                    
+                    if (!answer) {
+                        showNotification('Masukkan jawaban yang benar!', 'error');
+                        $('#keyword-answer').addClass('animate-shake');
+                        setTimeout(() => $('#keyword-answer').removeClass('animate-shake'), 500);
+                        return;
+                    }
+                    
+                    questionData.answer = answer;
+                    
+                } else if (type === 'essay') {
+                    const keywords = $('#essay-keywords').val().trim();
+                    
+                    if (!keywords) {
+                        showNotification('Masukkan kata kunci!', 'error');
+                        $('#essay-keywords').addClass('animate-shake');
+                        setTimeout(() => $('#essay-keywords').removeClass('animate-shake'), 500);
+                        return;
+                    }
+                    
+                    questionData.keywords = keywords.split(',').map(k => k.trim());
+                }
+                
+                questions.push(questionData);
+                unsavedChanges = true;
+                updateQuestionCounter();
+                updateQuestionsList();
+                resetQuestionForm();
+                
+                showNotification('Soal berhasil ditambahkan!', 'success');
+            }
+            
+            // Fungsi untuk mereset form pertanyaan
+            function resetQuestionForm() {
+                $('#question-text').val('');
+                
+                // Reset opsi multiple choice
+                $('#options-container').html(`
+                    <div class="option-input">
+                        <input type="radio" name="correct-answer" value="0" class="form-check-input">
+                        <input type="text" placeholder="Opsi jawaban 1" class="form-control">
+                        <button class="btn btn-sm btn-warning remove-option"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="option-input">
+                        <input type="radio" name="correct-answer" value="1" class="form-check-input">
+                        <input type="text" placeholder="Opsi jawaban 2" class="form-control">
+                        <button class="btn btn-sm btn-warning remove-option"><i class="fas fa-trash"></i></button>
+                    </div>
+                `);
+                
+                $('#keyword-answer').val('');
+                $('#essay-keywords').val('');
+            }
+            
+            // Fungsi untuk menyimpan quiz
+            function saveQuiz() {
+                if (questions.length === 0) {
+                    showNotification('Tidak ada soal untuk disimpan!', 'error');
+                    return;
+                }
+                
+                const quizName = $('#quiz-name-input').val().trim() || currentQuizName;
+                
+                // Simpan ke local storage
+                const quizData = {
+                    name: quizName,
+                    questions: questions,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // Simpan atau update di local storage
+                const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                
+                if (currentQuizId !== null) {
+                    // Mode edit - perbarui quiz yang ada
+                    savedQuizzes[currentQuizId] = quizData;
+                } else {
+                    // Mode buat baru - tambahkan quiz
+                    savedQuizzes.push(quizData);
+                }
+                
+                localStorage.setItem('quizzes', JSON.stringify(savedQuizzes));
+                
+                unsavedChanges = false;
+                showNotification(`Berhasil menyimpan quiz "${quizName}" dengan ${questions.length} soal!`, 'success');
+                
+                // Kembali ke halaman quiz
+                backToQuizzes();
+            }
+            
+            // Fungsi untuk kembali ke halaman daftar quiz
+            function backToQuizzes() {
+                if (unsavedChanges) {
+                    if (!confirm('Anda memiliki perubahan yang belum disimpan. Yakin ingin keluar?')) {
+                        return;
+                    }
+                }
+                
+                // Reset state
+                currentQuizId = null;
+                questions = [];
+                unsavedChanges = false;
+                
+                $('#quiz-creation-page').hide();
+                $('#quizzes-page').show();
+                
+                // Muat ulang daftar quiz
+                loadQuizzes();
+            }
+            
+            // Fungsi untuk memperbarui counter soal
+            function updateQuestionCounter() {
+                $('#question-count-badge').text(`Soal: ${questions.length}`);
+                
+                // Aktifkan tombol download jika ada soal
+                $('#btn-download').prop('disabled', questions.length === 0);
+            }
+            
+            // Fungsi untuk memperbarui daftar soal
+            function updateQuestionsList() {
+                if (questions.length === 0) {
+                    $('#no-questions-message').show();
+                    $('#questions-list').html('');
+                    $('#questions-list').append($('#no-questions-message'));
+                    return;
+                }
+                
+                $('#no-questions-message').hide();
+                $('#questions-list').html('');
+                
+                questions.forEach((q, index) => {
+                    const questionItem = $('<div class="question-item animate-pop"></div>');
+                    
+                    let typeBadge = '';
+                    if (q.type === 'multiple-choice') {
+                        typeBadge = '<span class="type-badge badge-mc">MC</span>';
+                    } else if (q.type === 'keyword') {
+                        typeBadge = '<span class="type-badge badge-keyword">Keyword</span>';
+                    } else if (q.type === 'essay') {
+                        typeBadge = '<span class="type-badge badge-essay">Essay</span>';
+                    }
+                    
+                    let questionContent = `
+                        <div><strong>${typeBadge} ${q.question}</strong></div>
+                        <div style="font-size: 0.9rem; color: #666;">
+                    `;
+                    
+                    if (q.type === 'multiple-choice') {
+                        questionContent += `Opsi: ${q.options.join(', ')} | Jawaban: ${q.options[q.correctAnswer]}`;
+                    } else if (q.type === 'keyword') {
+                        questionContent += `Jawaban: ${q.answer}`;
+                    } else if (q.type === 'essay') {
+                        questionContent += `Kata kunci: ${q.keywords.join(', ')}`;
+                    }
+                    
+                    questionContent += `</div>
+                        <div class="action-buttons">
+                            <button class="btn btn-xs btn-warning btn-remove-question" data-index="${index}" title="Hapus soal"><i class="fas fa-trash"></i></button>
+                        </div>`;
+                    
+                    questionItem.html(questionContent);
+                    $('#questions-list').append(questionItem);
+                });
+                
+                // Tambahkan event listener untuk tombol hapus
+                $('.btn-remove-question').click(function() {
+                    const index = parseInt($(this).data('index'));
+                    removeQuestion(index);
+                });
+            }
+            
+            // Fungsi untuk menghapus soal
+            function removeQuestion(index) {
+                if (confirm('Apakah Anda yakin ingin menghapus soal ini?')) {
+                    questions.splice(index, 1);
+                    unsavedChanges = true;
+                    updateQuestionCounter();
+                    updateQuestionsList();
+                    
+                    showNotification('Soal berhasil dihapus!', 'success');
+                }
+            }
+            
+            // Fungsi untuk menghapus semua soal
+            function clearAllQuestions() {
+                if (questions.length === 0) {
+                    showNotification('Tidak ada soal untuk dihapus!', 'warning');
+                    return;
+                }
+                
+                if (confirm('Apakah Anda yakin ingin menghapus semua soal?')) {
+                    questions = [];
+                    unsavedChanges = true;
+                    updateQuestionCounter();
+                    updateQuestionsList();
+                    
+                    showNotification('Semua soal berhasil dihapus!', 'success');
+                }
+            }
+            
+            // Fungsi untuk mengunduh soal sebagai JSON
+            function downloadJSON() {
+                if (questions.length === 0) {
+                    showNotification('Tidak ada soal untuk diunduh!', 'error');
+                    return;
+                }
+                
+                const quizName = $('#quiz-name-input').val().trim() || currentQuizName;
+                const dataStr = JSON.stringify({ 
+                    name: quizName,
+                    questions: questions 
+                }, null, 2);
+                
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                const exportFileDefaultName = `${quizName.replace(/\s+/g, '_')}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showNotification(`Quiz "${quizName}" berhasil diunduh!`, 'success');
+            }
+            
+            // Fungsi untuk membuat quiz baru
+            function createNewQuiz() {
+                const quizName = $('#new-quiz-name').val().trim();
+                if (!quizName) {
+                    showNotification('Masukkan nama quiz!', 'error');
+                    $('#new-quiz-name').addClass('animate-shake');
+                    setTimeout(() => $('#new-quiz-name').removeClass('animate-shake'), 500);
+                    return;
+                }
+                
+                currentQuizName = quizName;
+                currentQuizId = null;
+                $('#quiz-title').text(quizName);
+                $('#quiz-name-input').val(quizName);
+                
+                // Reset state
+                questions = [];
+                unsavedChanges = false;
+                updateQuestionCounter();
+                updateQuestionsList();
+                
+                // Beralih ke halaman pembuatan quiz
+                $('#quizzes-page').hide();
+                $('#quiz-creation-page').show();
+                
+                // Tutup modal
+                $('#createQuizModal').modal('hide');
+                
+                showNotification(`Membuat quiz baru: "${quizName}"`, 'success');
+            }
+            
+            // Fungsi untuk generate soal cepat
+            function generateFastQuestions() {
+                const mcCount = parseInt($('#fast-mc-count').val()) || 0;
+                const keywordCount = parseInt($('#fast-keyword-count').val()) || 0;
+                const essayCount = parseInt($('#fast-essay-count').val()) || 0;
+                
+                const totalCount = mcCount + keywordCount + essayCount;
+                if (totalCount === 0) {
+                    showNotification('Masukkan jumlah soal untuk minimal satu tipe!', 'error');
+                    return;
+                }
+                
+                // Kosongkan container
+                $('#fast-questions-container').html('');
+                
+                // Generate form untuk multiple choice
+                for (let i = 1; i <= mcCount; i++) {
+                    const mcForm = `
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">
+                                Soal Multiple Choice ${i}
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Pertanyaan:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="mc" data-index="${i-1}" data-field="question">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Opsi Jawaban:</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control mb-2" placeholder="Opsi 1" data-type="mc" data-index="${i-1}" data-field="option1">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control mb-2" placeholder="Opsi 2" data-type="mc" data-index="${i-1}" data-field="option2">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control mb-2" placeholder="Opsi 3" data-type="mc" data-index="${i-1}" data-field="option3">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control mb-2" placeholder="Opsi 4" data-type="mc" data-index="${i-1}" data-field="option4">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Jawaban Benar:</label>
+                                    <select class="form-select" data-type="mc" data-index="${i-1}" data-field="correct">
+                                        <option value="0">Opsi 1</option>
+                                        <option value="1">Opsi 2</option>
+                                        <option value="2">Opsi 3</option>
+                                        <option value="3">Opsi 4</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $('#fast-questions-container').append(mcForm);
+                }
+                
+                // Generate form untuk keyword
+                for (let i = 1; i <= keywordCount; i++) {
+                    const keywordForm = `
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                Soal Keyword ${i}
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Pertanyaan:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="keyword" data-index="${i-1}" data-field="question">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Jawaban:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan jawaban" data-type="keyword" data-index="${i-1}" data-field="answer">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $('#fast-questions-container').append(keywordForm);
+                }
+                
+                // Generate form untuk essay
+                for (let i = 1; i <= essayCount; i++) {
+                    const essayForm = `
+                        <div class="card mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                Soal Essay ${i}
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Pertanyaan:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="essay" data-index="${i-1}" data-field="question">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kata Kunci (pisahkan dengan koma):</label>
+                                    <input type="text" class="form-control" placeholder="kunci1, kunci2, kunci3" data-type="essay" data-index="${i-1}" data-field="keywords">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $('#fast-questions-container').append(essayForm);
+                }
+                
+                // Tampilkan tombol tambah semua
+                $('#btn-add-all-questions').show();
+                
+                showNotification(`Form untuk ${totalCount} soal berhasil digenerate!`, 'success');
+            }
+            
+            // Fungsi untuk menambahkan semua soal cepat
+            function addAllFastQuestions() {
+                const fastQuestions = [];
+                
+                // Ambil data multiple choice
+                $('input[data-type="mc"][data-field="question"]').each(function() {
+                    const index = $(this).data('index');
+                    const question = $(this).val().trim();
+                    
+                    if (question) {
+                        const option1 = $(`input[data-type="mc"][data-index="${index}"][data-field="option1"]`).val().trim();
+                        const option2 = $(`input[data-type="mc"][data-index="${index}"][data-field="option2"]`).val().trim();
+                        const option3 = $(`input[data-type="mc"][data-index="${index}"][data-field="option3"]`).val().trim();
+                        const option4 = $(`input[data-type="mc"][data-index="${index}"][data-field="option4"]`).val().trim();
+                        const correct = $(`select[data-type="mc"][data-index="${index}"][data-field="correct"]`).val();
+                        
+                        if (option1 && option2) {
+                            fastQuestions.push({
+                                type: 'multiple-choice',
+                                question: question,
+                                options: [option1, option2, option3, option4].filter(opt => opt),
+                                correctAnswer: parseInt(correct)
+                            });
+                        }
+                    }
+                });
+                
+                // Ambil data keyword
+                $('input[data-type="keyword"][data-field="question"]').each(function() {
+                    const index = $(this).data('index');
+                    const question = $(this).val().trim();
+                    
+                    if (question) {
+                        const answer = $(`input[data-type="keyword"][data-index="${index}"][data-field="answer"]`).val().trim();
+                        
+                        if (answer) {
+                            fastQuestions.push({
+                                type: 'keyword',
+                                question: question,
+                                answer: answer
+                            });
+                        }
+                    }
+                });
+                
+                // Ambil data essay
+                $('input[data-type="essay"][data-field="question"]').each(function() {
+                    const index = $(this).data('index');
+                    const question = $(this).val().trim();
+                    
+                    if (question) {
+                        const keywords = $(`input[data-type="essay"][data-index="${index}"][data-field="keywords"]`).val().trim();
+                        
+                        if (keywords) {
+                            fastQuestions.push({
+                                type: 'essay',
+                                question: question,
+                                keywords: keywords.split(',').map(k => k.trim())
+                            });
+                        }
+                    }
+                });
+                
+                if (fastQuestions.length === 0) {
+                    showNotification('Tidak ada soal yang valid untuk ditambahkan!', 'error');
+                    return;
+                }
+                
+                // Tambahkan soal ke daftar
+                questions = questions.concat(fastQuestions);
+                unsavedChanges = true;
+                updateQuestionCounter();
+                updateQuestionsList();
+                
+                showNotification(`Berhasil menambahkan ${fastQuestions.length} soal!`, 'success');
+                
+                // Sembunyikan tombol tambah semua
+                $('#btn-add-all-questions').hide();
+            }
+        });
+    </script>
+</body>
+</html>
