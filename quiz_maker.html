@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuizMaker - Pembuat Soal Kuis</title>
+    <title>Usaquiz/quizmaker</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
@@ -22,10 +22,14 @@
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            font-family: 'Courier New', monospace;
+            background-color: #f0f0f0;
             color: var(--dark-color);
             padding: 20px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
             background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e9ecef" stroke-width="0.5"/></svg>');
         }
         
@@ -74,6 +78,18 @@
             transform: translate(2px, 2px);
         }
         
+        .btn {
+            border: 2px solid var(--dark-color);
+            font-weight: bold;
+            box-shadow: 4px 4px 0px var(--dark-color);
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            box-shadow: 2px 2px 0px var(--dark-color);
+            transform: translate(2px, 2px);
+        }
+        
         .btn-primary {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
@@ -117,6 +133,7 @@
             font-size: 0.8rem;
             font-weight: bold;
             margin-right: 10px;
+            border: 1px solid var(--dark-color);
         }
 
         .badge-mc {
@@ -140,6 +157,7 @@
             transition: all 0.3s;
             box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
             height: 100%;
+            background-color: white;
         }
         
         .quiz-card:hover {
@@ -151,6 +169,7 @@
             background-color: var(--primary-color);
             color: white;
             font-weight: bold;
+            border-bottom: 2px solid var(--dark-color);
         }
         
         .create-quiz-card {
@@ -161,6 +180,7 @@
             justify-content: center;
             min-height: 180px;
             background-color: #f8f9fa;
+            border: 2px dashed var(--dark-color);
         }
         
         .create-quiz-card i {
@@ -169,10 +189,16 @@
             margin-bottom: 15px;
         }
         
+        .nav-tabs {
+            border-bottom: 2px solid var(--dark-color);
+        }
+        
         .nav-tabs .nav-link.active {
             background-color: var(--primary-color);
             color: white;
             border: 2px solid var(--dark-color);
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: bold;
         }
         
         .nav-tabs .nav-link {
@@ -180,6 +206,7 @@
             border: 2px solid var(--dark-color);
             margin-right: 5px;
             border-radius: 8px 8px 0 0;
+            font-weight: bold;
         }
         
         .option-input {
@@ -191,10 +218,11 @@
         .question-item {
             padding: 10px;
             margin-bottom: 10px;
-            border: 1px solid var(--dark-color);
+            border: 2px solid var(--dark-color);
             border-radius: 8px;
             background-color: #fff;
             position: relative;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.05);
         }
         
         .question-list {
@@ -214,6 +242,7 @@
             padding: 15px;
             border-bottom: 2px solid var(--primary-color);
             margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
         
         #quiz-name-input {
@@ -223,6 +252,7 @@
             border: 2px solid var(--primary-color);
             border-radius: 8px;
             padding: 10px;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.05);
         }
         
         /* Custom notification */
@@ -239,6 +269,7 @@
             opacity: 0;
             transform: translateX(100%);
             transition: all 0.3s ease;
+            background: white;
         }
         
         .custom-notification.show {
@@ -253,6 +284,7 @@
             padding: 10px 15px;
             color: white;
             font-weight: bold;
+            border-bottom: 2px solid var(--dark-color);
         }
         
         .notification-success .notification-header {
@@ -290,6 +322,7 @@
             border: 2px solid var(--dark-color);
             padding: 15px;
             margin: 10px 0;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.05);
         }
         
         .speech-bubble:after {
@@ -353,6 +386,7 @@
             padding: 0.1rem 0.4rem;
             font-size: 0.7rem;
             border-radius: 0.2rem;
+            border: 1px solid var(--dark-color);
         }
         
         /* Empty state */
@@ -367,17 +401,146 @@
             margin-bottom: 15px;
             color: #dee2e6;
         }
+        
+        /* Form controls */
+        .form-control, .form-select {
+            border: 2px solid var(--dark-color);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-weight: 500;
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        /* Modal styles */
+        .modal-content {
+            border-radius: 10px;
+            border: 2px solid var(--dark-color);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            border-bottom: 2px solid var(--dark-color);
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .modal-title {
+            font-weight: 700;
+        }
+        
+        .btn-close {
+            filter: invert(1);
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 576px) {
+            .comic-container {
+                padding: 15px;
+            }
+            
+            .comic-panel {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            .option-input {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .option-input .form-control {
+                margin-bottom: 5px;
+                width: 100%;
+            }
+        }
+
+        /* Custom confirm modal */
+        .custom-confirm {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1060;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .custom-confirm.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirm-dialog {
+            background-color: white;
+            border-radius: 10px;
+            border: 2px solid var(--dark-color);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+            overflow: hidden;
+        }
+        
+        .confirm-header {
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            border-bottom: 2px solid var(--dark-color);
+        }
+        
+        .confirm-body {
+            padding: 20px;
+        }
+        
+        .confirm-footer {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid #dee2e6;
+        }
     </style>
 </head>
 <body>
     <!-- Notification Container -->
     <div id="notification-container"></div>
     
+    <!-- Custom Confirm Modal -->
+    <div class="custom-confirm" id="custom-confirm">
+        <div class="confirm-dialog comic-effect">
+            <div class="confirm-header" id="confirm-title">Konfirmasi</div>
+            <div class="confirm-body" id="confirm-message">Apakah Anda yakin?</div>
+            <div class="confirm-footer">
+                <button class="btn btn-secondary comic-effect" id="confirm-cancel">Batal</button>
+                <button class="btn btn-danger comic-effect" id="confirm-ok">Ya</button>
+            </div>
+        </div>
+    </div>
+    
     <div class="comic-container">
         <!-- Halaman Daftar Quiz -->
         <div id="quizzes-page">
             <h1 class="mb-4 animate__animated animate__bounceIn">QuizMaker</h1>
-            <p class="text-center mb-4">Buat dan kelola kuis dengan berbagai tipe soal</p>
+            <p class="text-center mb-4">Buat dan kelala kuis dengan berbagai tipe soal</p>
             
             <div class="row" id="quizzes-container">
                 <!-- Kartu Tambah Quiz Baru -->
@@ -667,6 +830,25 @@
                 setTimeout(() => {
                     notification.remove();
                 }, 300);
+            }
+            
+            // Fungsi untuk menampilkan konfirmasi custom
+            function showConfirm(message, title = 'Konfirmasi') {
+                return new Promise((resolve) => {
+                    $('#confirm-title').text(title);
+                    $('#confirm-message').html(message);
+                    $('#custom-confirm').addClass('show');
+                    
+                    $('#confirm-ok').off('click').on('click', function() {
+                        $('#custom-confirm').removeClass('show');
+                        resolve(true);
+                    });
+                    
+                    $('#confirm-cancel').off('click').on('click', function() {
+                        $('#custom-confirm').removeClass('show');
+                        resolve(false);
+                    });
+                });
             }
             
             // Fungsi untuk memuat daftar quiz dari localStorage
@@ -1070,21 +1252,33 @@
             // Fungsi untuk kembali ke halaman daftar quiz
             function backToQuizzes() {
                 if (unsavedChanges) {
-                    if (!confirm('Anda memiliki perubahan yang belum disimpan. Yakin ingin keluar?')) {
-                        return;
-                    }
+                    showConfirm('Anda memiliki perubahan yang belum disimpan. Yakin ingin keluar?', 'Perubahan Belum Disimpan')
+                        .then((result) => {
+                            if (result) {
+                                // Reset state
+                                currentQuizId = null;
+                                questions = [];
+                                unsavedChanges = false;
+                                
+                                $('#quiz-creation-page').hide();
+                                $('#quizzes-page').show();
+                                
+                                // Muat ulang daftar quiz
+                                loadQuizzes();
+                            }
+                        });
+                } else {
+                    // Reset state
+                    currentQuizId = null;
+                    questions = [];
+                    unsavedChanges = false;
+                    
+                    $('#quiz-creation-page').hide();
+                    $('#quizzes-page').show();
+                    
+                    // Muat ulang daftar quiz
+                    loadQuizzes();
                 }
-                
-                // Reset state
-                currentQuizId = null;
-                questions = [];
-                unsavedChanges = false;
-                
-                $('#quiz-creation-page').hide();
-                $('#quizzes-page').show();
-                
-                // Muat ulang daftar quiz
-                loadQuizzes();
             }
             
             // Fungsi untuk memperbarui counter soal
@@ -1144,20 +1338,23 @@
                 // Tambahkan event listener untuk tombol hapus
                 $('.btn-remove-question').click(function() {
                     const index = parseInt($(this).data('index'));
-                    removeQuestion(index);
+                    showConfirm('Apakah Anda yakin ingin menghapus soal ini?', 'Hapus Soal')
+                        .then((result) => {
+                            if (result) {
+                                removeQuestion(index);
+                            }
+                        });
                 });
             }
             
             // Fungsi untuk menghapus soal
             function removeQuestion(index) {
-                if (confirm('Apakah Anda yakin ingin menghapus soal ini?')) {
-                    questions.splice(index, 1);
-                    unsavedChanges = true;
-                    updateQuestionCounter();
-                    updateQuestionsList();
-                    
-                    showNotification('Soal berhasil dihapus!', 'success');
-                }
+                questions.splice(index, 1);
+                unsavedChanges = true;
+                updateQuestionCounter();
+                updateQuestionsList();
+                
+                showNotification('Soal berhasil dihapus!', 'success');
             }
             
             // Fungsi untuk menghapus semua soal
@@ -1167,14 +1364,17 @@
                     return;
                 }
                 
-                if (confirm('Apakah Anda yakin ingin menghapus semua soal?')) {
-                    questions = [];
-                    unsavedChanges = true;
-                    updateQuestionCounter();
-                    updateQuestionsList();
-                    
-                    showNotification('Semua soal berhasil dihapus!', 'success');
-                }
+                showConfirm('Apakah Anda yakin ingin menghapus semua soal?', 'Hapus Semua Soal')
+                    .then((result) => {
+                        if (result) {
+                            questions = [];
+                            unsavedChanges = true;
+                            updateQuestionCounter();
+                            updateQuestionsList();
+                            
+                            showNotification('Semua soal berhasil dihapus!', 'success');
+                        }
+                    });
             }
             
             // Fungsi untuk mengunduh soal sebagai JSON

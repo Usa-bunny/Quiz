@@ -1,13 +1,319 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Materi jcrs</title>
+    <title>Usaquiz/home</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+New&display=swap');
+        
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #20c997;
+            --accent-color: #fd7e14;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f0f0f0;
+            color: var(--dark-color);
+            padding: 20px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f8f9fa"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23e9ecef" stroke-width="0.5"/></svg>');
+        }
+        
+        .comic-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 3px solid var(--dark-color);
+            padding: 25px;
+            background-color: #fff;
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border-radius: 15px;
+        }
+        
+        h1, h2, h3 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .comic-panel {
+            border: 2px solid var(--dark-color);
+            padding: 20px;
+            background-color: #fff;
+            position: relative;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            width: 300px;
+            height: 350px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 5px 5px 0px var(--dark-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.2s;
+            border: 2px solid var(--dark-color);
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 8px 8px 0px var(--dark-color);
+        }
+        
+        .card-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            text-transform: uppercase;
+        }
+        
+        .card-description {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            border: 2px solid var(--dark-color);
+            box-shadow: 4px 4px 0px var(--dark-color);
+        }
+        
+        .btn:hover {
+            box-shadow: 2px 2px 0px var(--dark-color);
+            transform: translate(2px, 2px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        /* Modal styles */
+        .modal-content {
+            border-radius: 10px;
+            border: 2px solid var(--dark-color);
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            border-bottom: 2px solid var(--dark-color);
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .modal-title {
+            font-weight: 700;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-control {
+            border: 2px solid var(--dark-color);
+            border-radius: 5px;
+            padding: 10px 15px;
+            font-weight: 500;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        .btn-close {
+            filter: invert(1);
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .card-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .card {
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+        }
+        
+        .security-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .question-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-    <button class="btn" onclick="location.href='quiz_maker.html'">Go to Quiz Maker</button>
-    <button class="btn" onclick="location.href='quiz_play.html'">Go to Play Quiz</button>
+    <div class="comic-container">
+        <div class="header">
+            <h1 class="title">QUIZ INTERAKTIF</h1>
+            <p class="subtitle text-center">Pilih mode yang ingin Anda gunakan</p>
+        </div>
+        
+        <div class="card-container">
+            <!-- Kartu Play quiz -->
+            <div class="card">
+                <i class="card-icon fas fa-play-circle"></i>
+                <h3 class="card-title">MAIN QUIZ</h3>
+                <p class="card-description">Mainkan quiz seru yang sudah dibuat dan uji pengetahuan Anda!</p>
+                <a href="quiz_play.html" class="btn btn-primary">MULAI MAIN</a>
+            </div>
+            
+            <!-- Kartu Make Quiz -->
+            <div class="card">
+                <i class="card-icon fas fa-edit"></i>
+                <h3 class="card-title">BUAT QUIZ</h3>
+                <p class="card-description">Buat quiz Anda sendiri dengan soal dan jawaban yang menarik!</p>
+                <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#loginModal">BUAT QUIZ</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Login untuk Make Quiz -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="loginModalLabel"><i class="fas fa-lock me-2"></i>AKSES EDITOR QUIZ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-4">Masukkan username dan password untuk mengakses editor quiz.</p>
+                    
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" placeholder="Masukkan username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" placeholder="Masukkan password" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Ingat saya</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">MASUK</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Handle form login
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const username = $('#username').val();
+                const password = $('#password').val();
+                
+                // Daftar username dan password yang valid
+                const validCredentials = {
+                    'ridhho': 'ridho064',
+                    'Usagi': '123098120910',
+                    'Dynamixforce': 'dynamix13',
+                    'Rasya': 'rasya496'
+                };
+                
+                if (validCredentials[username] === password) {
+                    // Login berhasil
+                    $('#loginModal').modal('hide');
+                    
+                    // Redirect ke halaman make quiz
+                    window.location.href = "quiz_maker.html";
+                } else {
+                    // Login gagal
+                    alert('Username atau password salah! Silakan coba lagi.');
+                }
+            });
+            
+            // Tambahkan efek tekan pada tombol
+            $('.btn').on('mousedown', function() {
+                $(this).addClass('btn-pressed');
+            });
+            
+            $('.btn').on('mouseup mouseleave', function() {
+                $(this).removeClass('btn-pressed');
+            });
+        });
+    </script>
 </body>
 </html>
