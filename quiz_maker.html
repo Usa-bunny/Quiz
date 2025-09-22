@@ -11,6 +11,7 @@
     <!-- Animate.css -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <style>
+        /* CSS yang sudah ada */
         :root {
             --primary-color: #6f42c1;
             --secondary-color: #20c997;
@@ -438,6 +439,24 @@
             filter: invert(1);
         }
         
+        /* Settings panel */
+        .settings-panel {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .form-check-input {
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0.15em;
+        }
+        
+        .form-check-label {
+            margin-left: 0.5em;
+        }
+        
         /* Responsive styles */
         @media (max-width: 576px) {
             .comic-container {
@@ -464,6 +483,42 @@
             .option-input .form-control {
                 margin-bottom: 5px;
                 width: 100%;
+            }
+            
+            .sticky-header .d-flex {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .sticky-header .d-flex > div {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+            }
+            
+            #quiz-name-input {
+                font-size: 1.2rem;
+                padding: 8px;
+            }
+            
+            .nav-tabs .nav-link {
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            .quiz-card .card-footer .d-flex {
+                justify-content: center !important;
+            }
+            
+            .tab-content .row {
+                margin-left: -5px;
+                margin-right: -5px;
+            }
+            
+            .tab-content .col-md-4 {
+                padding-left: 5px;
+                padding-right: 5px;
             }
         }
 
@@ -540,7 +595,13 @@
         <!-- Halaman Daftar Quiz -->
         <div id="quizzes-page">
             <h1 class="mb-4 animate__animated animate__bounceIn">QuizMaker</h1>
-            <p class="text-center mb-4">Buat dan kelala kuis dengan berbagai tipe soal</p>
+            <p class="text-center mb-4">Buat dan kelola kuis dengan berbagai tipe soal</p>
+            
+            <div class="d-flex justify-content-center mb-4">
+                <button class="btn btn-primary comic-effect me-2" data-bs-toggle="modal" data-bs-target="#importQuizModal">
+                    <i class="fas fa-file-import"></i> Import Quiz
+                </button>
+            </div>
             
             <div class="row" id="quizzes-container">
                 <!-- Kartu Tambah Quiz Baru -->
@@ -581,6 +642,9 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="create-fast-tab" data-bs-toggle="tab" data-bs-target="#create-fast" type="button" role="tab">Buat Cepat</button>
                     </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">Pengaturan</button>
+                    </li>
                 </ul>
                 
                 <div class="tab-content mt-3">
@@ -591,8 +655,8 @@
                                 <label for="question-type" class="form-label">Tipe Soal:</label>
                                 <select id="question-type" class="form-select">
                                     <option value="multiple-choice">Multiple Choice</option>
-                                    <option value="keyword">Keyword</option>
                                     <option value="essay">Essay</option>
+                                    <option value="keyword">Keyword</option>
                                 </select>
                             </div>
                             
@@ -618,14 +682,14 @@
                                 <button id="add-option" class="btn btn-primary comic-effect mt-2"><i class="fas fa-plus"></i> Tambah Opsi</button>
                             </div>
                             
-                            <div id="keyword-option" class="mt-3" style="display: none;">
-                                <label for="keyword-answer" class="form-label">Jawaban yang Benar:</label>
-                                <input type="text" id="keyword-answer" placeholder="Masukkan jawaban yang benar" class="form-control">
+                            <div id="essay-option" class="mt-3" style="display: none;">
+                                <label for="essay-answer" class="form-label">Jawaban yang Benar:</label>
+                                <input type="text" id="essay-answer" placeholder="Masukkan jawaban yang benar" class="form-control">
                             </div>
                             
-                            <div id="essay-options" class="mt-3" style="display: none;">
-                                <label for="essay-keywords" class="form-label">Kata Kunci (Pisahkan dengan koma):</label>
-                                <input type="text" id="essay-keywords" placeholder="Contoh: hiragana, katakana, fonetik" class="form-control">
+                            <div id="keyword-options" class="mt-3" style="display: none;">
+                                <label for="keyword-answer" class="form-label">Kata Kunci (Pisahkan dengan koma):</label>
+                                <input type="text" id="keyword-answer" placeholder="Contoh: hiragana, katakana, fonetik" class="form-control">
                             </div>
                         </div>
                         <button id="btn-add-question" class="btn btn-success comic-effect mt-3"><i class="fas fa-plus-circle"></i> Tambah Soal</button>
@@ -640,12 +704,12 @@
                                     <input type="number" id="fast-mc-count" min="0" value="5" class="form-control">
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="fast-keyword-count" class="form-label">Jumlah Keyword:</label>
-                                    <input type="number" id="fast-keyword-count" min="0" value="3" class="form-control">
-                                </div>
-                                <div class="col-md-4">
                                     <label for="fast-essay-count" class="form-label">Jumlah Essay:</label>
                                     <input type="number" id="fast-essay-count" min="0" value="2" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="fast-keyword-count" class="form-label">Jumlah Keyword:</label>
+                                    <input type="number" id="fast-keyword-count" min="0" value="3" class="form-control">
                                 </div>
                             </div>
                             
@@ -655,6 +719,45 @@
                             
                             <button id="btn-generate-questions" class="btn btn-primary comic-effect mt-3"><i class="fas fa-cog"></i> Generate Soal</button>
                             <button id="btn-add-all-questions" class="btn btn-success comic-effect mt-3" style="display: none;"><i class="fas fa-plus-circle"></i> Tambah Semua Soal</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Pengaturan -->
+                    <div class="tab-pane fade" id="settings" role="tabpanel">
+                        <div class="settings-panel">
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="setting-random">
+                                    <label class="form-check-label" for="setting-random">Acak urutan soal</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="setting-show-results" checked>
+                                    <label class="form-check-label" for="setting-show-results">Tampilkan hasil quiz</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="setting-show-answers" checked>
+                                    <label class="form-check-label" for="setting-show-answers">Lihat jawaban saya</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="setting-security">
+                                    <label class="form-check-label" for="setting-security">Mode keamanan (cekal tab keluar)</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="setting-webhook" class="form-label">Custom Webhook URL:</label>
+                                <input type="text" class="form-control" id="setting-webhook" placeholder="https://">
+                                <div class="form-text">URL webhook untuk mengirim hasil quiz (opsional)</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -693,6 +796,30 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary comic-effect" data-bs-dismiss="modal">Batal</button>
                     <button type="button" class="btn btn-primary comic-effect" id="btn-create-quiz">Buat Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Import Quiz -->
+    <div class="modal fade" id="importQuizModal" tabindex="-1" aria-labelledby="importQuizModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content comic-effect">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importQuizModalLabel">Import Quiz</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="import-file" class="form-label">Pilih File JSON Quiz</label>
+                        <input type="file" class="form-control" id="import-file" accept=".json">
+                        <div class="form-text">File harus dalam format JSON yang sesuai dengan struktur quiz</div>
+                    </div>
+                    <div id="import-error" class="alert alert-danger mt-3" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary comic-effect" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary comic-effect" id="btn-import-quiz">Import Quiz</button>
                 </div>
             </div>
         </div>
@@ -753,11 +880,19 @@
             let currentQuizId = null;
             let currentQuizName = "Quiz Baru";
             let unsavedChanges = false;
+            let quizSettings = {
+                random: true,
+                showResults: true,
+                showAnswers: true,
+                security: false,
+                webhook: ""
+            };
             
             // Inisialisasi
             loadQuizzes();
             updateQuestionCounter();
             updateQuestionsList();
+            initializeSettings();
             
             // Event Listeners
             $('#question-type').change(toggleQuestionOptions);
@@ -772,6 +907,7 @@
             $('#btn-add-all-questions').click(addAllFastQuestions);
             $('#btn-rename-quiz').click(renameQuiz);
             $('#btn-confirm-delete').click(deleteQuiz);
+            $('#btn-import-quiz').click(importQuiz);
             
             // Delegasi event untuk menghapus opsi
             $('#options-container').on('click', '.remove-option', function(e) {
@@ -788,6 +924,41 @@
                     e.returnValue = '';
                 }
             });
+            
+            // Fungsi untuk inisialisasi settings
+            function initializeSettings() {
+                $('#setting-random').prop('checked', quizSettings.random);
+                $('#setting-show-results').prop('checked', quizSettings.showResults);
+                $('#setting-show-answers').prop('checked', quizSettings.showAnswers);
+                $('#setting-security').prop('checked', quizSettings.security);
+                $('#setting-webhook').val(quizSettings.webhook);
+                
+                // Event listeners untuk settings
+                $('#setting-random').change(function() {
+                    quizSettings.random = $(this).is(':checked');
+                    unsavedChanges = true;
+                });
+                
+                $('#setting-show-results').change(function() {
+                    quizSettings.showResults = $(this).is(':checked');
+                    unsavedChanges = true;
+                });
+                
+                $('#setting-show-answers').change(function() {
+                    quizSettings.showAnswers = $(this).is(':checked');
+                    unsavedChanges = true;
+                });
+                
+                $('#setting-security').change(function() {
+                    quizSettings.security = $(this).is(':checked');
+                    unsavedChanges = true;
+                });
+                
+                $('#setting-webhook').change(function() {
+                    quizSettings.webhook = $(this).val();
+                    unsavedChanges = true;
+                });
+            }
             
             // Fungsi untuk menampilkan notifikasi
             function showNotification(message, type = 'info', duration = 5000) {
@@ -1053,6 +1224,12 @@
                     currentQuizName = quiz.name;
                     questions = quiz.questions;
                     
+                    // Load settings jika ada
+                    if (quiz.settings) {
+                        quizSettings = quiz.settings;
+                        initializeSettings();
+                    }
+                    
                     // Update UI
                     $('#quiz-title').text(quiz.name);
                     $('#quiz-name-input').val(quiz.name);
@@ -1077,15 +1254,15 @@
                 const type = $('#question-type').val();
                 
                 $('#mc-options').hide();
-                $('#keyword-option').hide();
-                $('#essay-options').hide();
+                $('#essay-option').hide();
+                $('#keyword-options').hide();
                 
                 if (type === 'multiple-choice') {
                     $('#mc-options').show();
-                } else if (type === 'keyword') {
-                    $('#keyword-option').show();
                 } else if (type === 'essay') {
-                    $('#essay-options').show();
+                    $('#essay-option').show();
+                } else if (type === 'keyword') {
+                    $('#keyword-options').show();
                 }
             }
             
@@ -1156,25 +1333,25 @@
                     questionData.options = options;
                     questionData.correctAnswer = correctAnswer;
                     
-                } else if (type === 'keyword') {
-                    const answer = $('#keyword-answer').val().trim();
+                } else if (type === 'essay') {
+                    const answer = $('#essay-answer').val().trim();
                     
                     if (!answer) {
                         showNotification('Masukkan jawaban yang benar!', 'error');
-                        $('#keyword-answer').addClass('animate-shake');
-                        setTimeout(() => $('#keyword-answer').removeClass('animate-shake'), 500);
+                        $('#essay-answer').addClass('animate-shake');
+                        setTimeout(() => $('#essay-answer').removeClass('animate-shake'), 500);
                         return;
                     }
                     
                     questionData.answer = answer;
                     
-                } else if (type === 'essay') {
-                    const keywords = $('#essay-keywords').val().trim();
+                } else if (type === 'keyword') {
+                    const keywords = $('#keyword-answer').val().trim();
                     
                     if (!keywords) {
                         showNotification('Masukkan kata kunci!', 'error');
-                        $('#essay-keywords').addClass('animate-shake');
-                        setTimeout(() => $('#essay-keywords').removeClass('animate-shake'), 500);
+                        $('#keyword-answer').addClass('animate-shake');
+                        setTimeout(() => $('#keyword-answer').removeClass('animate-shake'), 500);
                         return;
                     }
                     
@@ -1208,8 +1385,8 @@
                     </div>
                 `);
                 
+                $('#essay-answer').val('');
                 $('#keyword-answer').val('');
-                $('#essay-keywords').val('');
             }
             
             // Fungsi untuk menyimpan quiz
@@ -1225,6 +1402,7 @@
                 const quizData = {
                     name: quizName,
                     questions: questions,
+                    settings: quizSettings,
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString()
                 };
@@ -1307,10 +1485,10 @@
                     let typeBadge = '';
                     if (q.type === 'multiple-choice') {
                         typeBadge = '<span class="type-badge badge-mc">MC</span>';
-                    } else if (q.type === 'keyword') {
-                        typeBadge = '<span class="type-badge badge-keyword">Keyword</span>';
                     } else if (q.type === 'essay') {
                         typeBadge = '<span class="type-badge badge-essay">Essay</span>';
+                    } else if (q.type === 'keyword') {
+                        typeBadge = '<span class="type-badge badge-keyword">Keyword</span>';
                     }
                     
                     let questionContent = `
@@ -1320,9 +1498,9 @@
                     
                     if (q.type === 'multiple-choice') {
                         questionContent += `Opsi: ${q.options.join(', ')} | Jawaban: ${q.options[q.correctAnswer]}`;
-                    } else if (q.type === 'keyword') {
-                        questionContent += `Jawaban: ${q.answer}`;
                     } else if (q.type === 'essay') {
+                        questionContent += `Jawaban: ${q.answer}`;
+                    } else if (q.type === 'keyword') {
                         questionContent += `Kata kunci: ${q.keywords.join(', ')}`;
                     }
                     
@@ -1387,7 +1565,8 @@
                 const quizName = $('#quiz-name-input').val().trim() || currentQuizName;
                 const dataStr = JSON.stringify({ 
                     name: quizName,
-                    questions: questions 
+                    questions: questions,
+                    settings: quizSettings
                 }, null, 2);
                 
                 const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
@@ -1435,10 +1614,10 @@
             // Fungsi untuk generate soal cepat
             function generateFastQuestions() {
                 const mcCount = parseInt($('#fast-mc-count').val()) || 0;
-                const keywordCount = parseInt($('#fast-keyword-count').val()) || 0;
                 const essayCount = parseInt($('#fast-essay-count').val()) || 0;
+                const keywordCount = parseInt($('#fast-keyword-count').val()) || 0;
                 
-                const totalCount = mcCount + keywordCount + essayCount;
+                const totalCount = mcCount + essayCount + keywordCount;
                 if (totalCount === 0) {
                     showNotification('Masukkan jumlah soal untuk minimal satu tipe!', 'error');
                     return;
@@ -1491,33 +1670,11 @@
                     $('#fast-questions-container').append(mcForm);
                 }
                 
-                // Generate form untuk keyword
-                for (let i = 1; i <= keywordCount; i++) {
-                    const keywordForm = `
-                        <div class="card mb-3">
-                            <div class="card-header bg-success text-white">
-                                Soal Keyword ${i}
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    <label class="form-label">Pertanyaan:</label>
-                                    <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="keyword" data-index="${i-1}" data-field="question">
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Jawaban:</label>
-                                    <input type="text" class="form-control" placeholder="Masukkan jawaban" data-type="keyword" data-index="${i-1}" data-field="answer">
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    $('#fast-questions-container').append(keywordForm);
-                }
-                
                 // Generate form untuk essay
                 for (let i = 1; i <= essayCount; i++) {
                     const essayForm = `
                         <div class="card mb-3">
-                            <div class="card-header bg-warning text-dark">
+                            <div class="card-header bg-success text-white">
                                 Soal Essay ${i}
                             </div>
                             <div class="card-body">
@@ -1526,13 +1683,35 @@
                                     <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="essay" data-index="${i-1}" data-field="question">
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Kata Kunci (pisahkan dengan koma):</label>
-                                    <input type="text" class="form-control" placeholder="kunci1, kunci2, kunci3" data-type="essay" data-index="${i-1}" data-field="keywords">
+                                    <label class="form-label">Jawaban:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan jawaban" data-type="essay" data-index="${i-1}" data-field="answer">
                                 </div>
                             </div>
                         </div>
                     `;
                     $('#fast-questions-container').append(essayForm);
+                }
+                
+                // Generate form untuk keyword
+                for (let i = 1; i <= keywordCount; i++) {
+                    const keywordForm = `
+                        <div class="card mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                Soal Keyword ${i}
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Pertanyaan:</label>
+                                    <input type="text" class="form-control" placeholder="Masukkan pertanyaan" data-type="keyword" data-index="${i-1}" data-field="question">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Kata Kunci (pisahkan dengan koma):</label>
+                                    <input type="text" class="form-control" placeholder="kunci1, kunci2, kunci3" data-type="keyword" data-index="${i-1}" data-field="keywords">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $('#fast-questions-container').append(keywordForm);
                 }
                 
                 // Tampilkan tombol tambah semua
@@ -1568,17 +1747,17 @@
                     }
                 });
                 
-                // Ambil data keyword
-                $('input[data-type="keyword"][data-field="question"]').each(function() {
+                // Ambil data essay
+                $('input[data-type="essay"][data-field="question"]').each(function() {
                     const index = $(this).data('index');
                     const question = $(this).val().trim();
                     
                     if (question) {
-                        const answer = $(`input[data-type="keyword"][data-index="${index}"][data-field="answer"]`).val().trim();
+                        const answer = $(`input[data-type="essay"][data-index="${index}"][data-field="answer"]`).val().trim();
                         
                         if (answer) {
                             fastQuestions.push({
-                                type: 'keyword',
+                                type: 'essay',
                                 question: question,
                                 answer: answer
                             });
@@ -1586,17 +1765,17 @@
                     }
                 });
                 
-                // Ambil data essay
-                $('input[data-type="essay"][data-field="question"]').each(function() {
+                // Ambil data keyword
+                $('input[data-type="keyword"][data-field="question"]').each(function() {
                     const index = $(this).data('index');
                     const question = $(this).val().trim();
                     
                     if (question) {
-                        const keywords = $(`input[data-type="essay"][data-index="${index}"][data-field="keywords"]`).val().trim();
+                        const keywords = $(`input[data-type="keyword"][data-index="${index}"][data-field="keywords"]`).val().trim();
                         
                         if (keywords) {
                             fastQuestions.push({
-                                type: 'essay',
+                                type: 'keyword',
                                 question: question,
                                 keywords: keywords.split(',').map(k => k.trim())
                             });
@@ -1619,6 +1798,66 @@
                 
                 // Sembunyikan tombol tambah semua
                 $('#btn-add-all-questions').hide();
+            }
+            
+            // Fungsi untuk import quiz dari file JSON
+            function importQuiz() {
+                const fileInput = $('#import-file')[0];
+                const errorDiv = $('#import-error');
+                
+                if (!fileInput.files.length) {
+                    errorDiv.text('Pilih file terlebih dahulu!').show();
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const quizData = JSON.parse(e.target.result);
+                        
+                        // Validasi struktur data quiz
+                        if (!quizData.name || !quizData.questions || !Array.isArray(quizData.questions)) {
+                            throw new Error('Format file tidak valid. Pastikan file berisi data quiz yang benar.');
+                        }
+                        
+                        // Simpan quiz ke localStorage
+                        const savedQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                        
+                        // Tambahkan timestamp
+                        quizData.createdAt = new Date().toISOString();
+                        quizData.updatedAt = new Date().toISOString();
+                        
+                        // Pastikan settings ada
+                        if (!quizData.settings) {
+                            quizData.settings = {
+                                random: true,
+                                showResults: true,
+                                showAnswers: true,
+                                security: false,
+                                webhook: ""
+                            };
+                        }
+                        
+                        savedQuizzes.push(quizData);
+                        localStorage.setItem('quizzes', JSON.stringify(savedQuizzes));
+                        
+                        // Tutup modal dan reload daftar quiz
+                        $('#importQuizModal').modal('hide');
+                        loadQuizzes();
+                        
+                        showNotification(`Quiz "${quizData.name}" berhasil diimport!`, 'success');
+                    } catch (error) {
+                        errorDiv.text(`Error: ${error.message}`).show();
+                    }
+                };
+                
+                reader.onerror = function() {
+                    errorDiv.text('Terjadi kesalahan saat membaca file.').show();
+                };
+                
+                reader.readAsText(file);
             }
         });
     </script>

@@ -447,6 +447,13 @@
         let selectedFile = null;
         let isQuizFinished = false;
         let securityEnabled = false;
+        let quizSettings = {
+            random: true,
+            showResults: true,
+            showAnswers: true,
+            security: true,
+            customWebhook: ''
+        };
 
         // Elemen DOM
         const introElement = document.getElementById('intro');
@@ -478,7 +485,7 @@
         const confirmNo = document.getElementById('confirm-no');
 
         // Webhook URL Discord
-        const DISCORD_WEBHOOK_URL = 'https://discordapp.com/api/webhooks/1417426647984115782/Tmx7-Koarn-_GYo_vgZkVFyGyiYUTPyBceQgR89AEpjT4wKH2QCcfnLPPd2xwmDICNmW';
+        let DISCORD_WEBHOOK_URL = 'https://discordapp.com/api/webhooks/1417426647984115782/Tmx7-Koarn-_GYo_vgZkVFyGyiYUTPyBceQgR89AEpjT4wKH2QCcfnLPPd2xwmDICNmW';
 
         // Event Listeners
         startBtn.addEventListener('click', startQuiz);
@@ -608,7 +615,7 @@
                         showNotification(`Pertanyaan #${i+1} tidak memiliki properti yang diperlukan (question, type)`, 'error');
                         selectedFile = null;
                         jsonFileInput.value = '';
-                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                        fileNameElement.textContent = 'Tidak ada file dipilih';
                         return false;
                     }
                     
@@ -618,23 +625,25 @@
                             showNotification(`Pertanyaan pilihan ganda #${i+1} tidak memiliki opsi atau jawaban benar yang valid`, 'error');
                             selectedFile = null;
                             jsonFileInput.value = '';
-                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            fileNameElement.textContent = 'Tidak ada file dipilih';
                             return false;
                         }
                     } else if (question.type === 'essay') {
-                        if (!question.keywords || !Array.isArray(question.keywords)) {
-                            showNotification(`Pertanyaan essay #${i+1} tidak memiliki kata kunci yang valid`, 'error');
+                        // Setelah ditukar, essay sekarang memerlukan property 'answer'
+                        if (!question.answer) {
+                            showNotification(`Pertanyaan essay #${i+1} tidak memiliki jawaban yang valid`, 'error');
                             selectedFile = null;
                             jsonFileInput.value = '';
-                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            fileNameElement.textContent = 'Tidak ada file dipilih';
                             return false;
                         }
                     } else if (question.type === 'keyword') {
-                        if (!question.answer) {
-                            showNotification(`Pertanyaan kata kunci #${i+1} tidak memiliki jawaban yang valid`, 'error');
+                        // Setelah ditukar, keyword sekarang memerlukan property 'keywords'
+                        if (!question.keywords || !Array.isArray(question.keywords)) {
+                            showNotification(`Pertanyaan kata kunci #${i+1} tidak memiliki kata kunci yang valid`, 'error');
                             selectedFile = null;
                             jsonFileInput.value = '';
-                    fileNameElement.textContent = 'Tidak ada file dipilih';
+                            fileNameElement.textContent = 'Tidak ada file dipilih';
                             return false;
                         }
                     }
@@ -694,8 +703,12 @@
                 return;
             }
             
-            // Acak urutan soal
-            quizData = shuffleArray(quizDataRaw.questions);
+            // Acak urutan soal jika setting random aktif
+            if (quizSettings.random) {
+                quizData = shuffleArray(quizDataRaw.questions);
+            } else {
+                quizData = quizDataRaw.questions;
+            }
             
             introElement.style.display = 'none';
             questionsElement.style.display = 'block';
@@ -711,9 +724,13 @@
             
             showNotification('quiz dimulai! Jawab semua soal dengan jujur.', 'success');
             
-            // Setup keamanan setelah quiz dimulai
-            securityEnabled = true;
-            setupSecurityMeasures();
+            // Setup keamanan setelah quiz dimulai jika setting security aktif
+            securityEnabled = quizSettings.security;
+            if (securityEnabled) {
+                setupSecurityMeasures();
+            } else {
+                document.querySelector('.security-badge').style.display = 'none';
+            }
         }
 
         // Fungsi untuk memuat data quiz
@@ -725,6 +742,34 @@
                     // Gunakan file yang dipilih pengguna
                     const fileContent = await readFileAsText(selectedFile);
                     data = JSON.parse(fileContent);
+                    
+                    // Ambil pengaturan dari file jika ada
+                    if (data.settings) {
+                        quizSettings = { ...quizSettings, ...data.settings };
+                        
+                        // Gunakan custom webhook jika disediakan
+                        if (quizSettings.customWebhook) {
+                            DISCORD_WEBHOOK_URL = quizSettings.customWebhook;
+                        }
+                    }
+                    
+                    // Tukar tipe soal essay dan keyword
+                    data.questions = data.questions.map(question => {
+                        if (question.type === 'essay') {
+                            // Tukar essay menjadi keyword (sekarang memerlukan answer)
+                            return {
+                                ...question,
+                                type: 'keyword'
+                            };
+                        } else if (question.type === 'keyword') {
+                            // Tukar keyword menjadi essay (sekarang memerlukan keywords)
+                            return {
+                                ...question,
+                                type: 'essay'
+                            };
+                        }
+                        return question;
+                    });
                 } else {
                     // Gunakan file default
                     const response = await fetch('json/questions.json');
@@ -732,6 +777,24 @@
                         throw new Error('Gagal memuat file soal default');
                     }
                     data = await response.json();
+                    
+                    // Tukar tipe soal essay dan keyword untuk file default juga
+                    data.questions = data.questions.map(question => {
+                        if (question.type === 'essay') {
+                            // Tukar essay menjadi keyword (sekarang memerlukan answer)
+                            return {
+                                ...question,
+                                type: 'keyword'
+                            };
+                        } else if (question.type === 'keyword') {
+                            // Tukar keyword menjadi essay (sekarang memerlukan keywords)
+                            return {
+                                ...question,
+                                type: 'essay'
+                            };
+                        }
+                        return question;
+                    });
                 }
                 
                 return data;
@@ -753,10 +816,10 @@
             
             if (question.type === 'multiple-choice') {
                 questionHTML += `<div class="options">`;
-                // Acak urutan pilihan jawaban
-                const shuffledOptions = shuffleArray([...question.options]);
+                // Acak urutan pilihan jawaban jika setting random aktif
+                const optionsToShow = quizSettings.random ? shuffleArray([...question.options]) : question.options;
                 
-                shuffledOptions.forEach((option, i) => {
+                optionsToShow.forEach((option, i) => {
                     const isChecked = userAnswers[index] === option ? 'checked' : '';
                     questionHTML += `
                         <div class="form-check">
@@ -768,9 +831,14 @@
                     `;
                 });
                 questionHTML += `</div>`;
-            } else if (question.type === 'essay' || question.type === 'keyword') {
+            } else if (question.type === 'essay') {
+                // Essay sekarang menggunakan keywords (dari tipe keyword sebelumnya)
                 const answerText = userAnswers[index] || '';
                 questionHTML += `<textarea class="form-control" id="essay-answer-${index}" placeholder="Ketik jawaban Anda di sini..." rows="4">${answerText}</textarea>`;
+            } else if (question.type === 'keyword') {
+                // Keyword sekarang menggunakan answer (dari tipe essay sebelumnya)
+                const answerText = userAnswers[index] || '';
+                questionHTML += `<input type="text" class="form-control" id="keyword-answer-${index}" placeholder="Ketik jawaban Anda di sini..." value="${answerText}">`;
             }
             
             questionHTML += `</div>`;
@@ -785,7 +853,7 @@
                         userAnswers[index] = e.target.value;
                     });
                 });
-            } else if (question.type === 'essay' || question.type === 'keyword') {
+            } else if (question.type === 'essay') {
                 const textarea = questionsElement.querySelector('textarea');
                 textarea.addEventListener('input', (e) => {
                     userAnswers[index] = e.target.value;
@@ -794,6 +862,16 @@
                 // Isi textarea jika sudah ada jawaban
                 if (userAnswers[index]) {
                     textarea.value = userAnswers[index];
+                }
+            } else if (question.type === 'keyword') {
+                const input = questionsElement.querySelector('input');
+                input.addEventListener('input', (e) => {
+                    userAnswers[index] = e.target.value;
+                });
+                
+                // Isi input jika sudah ada jawaban
+                if (userAnswers[index]) {
+                    input.value = userAnswers[index];
                 }
             }
         }
@@ -859,7 +937,7 @@
             return userAnswer === correctAnswer;
         }
 
-        // Fungsi untuk memeriksa jawaban essay
+        // Fungsi untuk memeriksa jawaban essay (sekarang menggunakan keywords)
         function checkEssayAnswer(question, userAnswer) {
             if (!userAnswer) return false;
             
@@ -869,7 +947,7 @@
             );
         }
 
-        // Fungsi untuk memeriksa jawaban keyword
+        // Fungsi untuk memeriksa jawaban keyword (sekarang menggunakan answer)
         function checkKeywordAnswer(question, userAnswer) {
             if (!userAnswer) return false;
             return userAnswer.toLowerCase().trim() === question.answer.toLowerCase();
@@ -881,7 +959,17 @@
             questionsElement.style.display = 'none';
             navigationElement.style.display = 'none';
             progressContainer.style.display = 'none';
-            resultsElement.style.display = 'block';
+            
+            // Periksa apakah hasil harus ditampilkan
+            if (quizSettings.showResults) {
+                resultsElement.style.display = 'block';
+            } else {
+                // Jika tidak, langsung kirim ke Discord
+                sendResultsToDiscord();
+                resultsElement.innerHTML = '<h2>Terima kasih telah mengerjakan quiz!</h2><p>Hasil telah dikirim ke guru.</p>';
+                resultsElement.style.display = 'block';
+                return;
+            }
             
             // Tampilkan data diri di hasil
             document.getElementById('result-name').textContent = studentName;
@@ -943,7 +1031,10 @@
             
             showNotification(message, type);
 
-            sendResultsToDiscord();
+            // Sembunyikan tombol lihat jawaban jika pengaturan tidak mengizinkannya
+            if (!quizSettings.showAnswers) {
+                viewAnswersBtn.style.display = 'none';
+            }
         }
 
         function checkSecurityViolations() {
@@ -999,16 +1090,18 @@
         // Fungsi untuk mengirim hasil ke Discord
         async function sendResultsToDiscord() {
             try {
-                if (checkSecurityViolations(), securityViolations >= 5 && !isQuizFinished) {
-                        setTimeout(() => {
-                             showNotification('Anda telah mencapai batas maksimal pelanggaran keamanan! quiz akan dikirim otomatis.', 'error');
-                        }, 3000);
-                    }
+                if (securityViolations >= 5 && !isQuizFinished) {
+                    setTimeout(() => {
+                        showNotification('Anda telah mencapai batas maksimal pelanggaran keamanan! quiz akan dikirim otomatis.', 'error');
+                    }, 3000);
+                }
+                
                 setTimeout(() => {
                     if (isQuizFinished) {
                         showNotification('Mengirim hasil ke Discord...', 'info');
                     }
                 }, 6000);
+                
                 sendDiscordBtn.disabled = true;
                 discordStatusElement.innerHTML = '<i class="bi bi-hourglass-split"></i> Mengirim hasil...';
                 
@@ -1016,12 +1109,12 @@
                 const data = {
                     embeds: [
                         {
-                            title: `Hasil quiz dari ${name}`,
+                            title: `QUIZ - ${selectedFile ? selectedFile.name : 'Default'}`,
                             color: 0x6f42c1, // Warna ungu
                             fields: [
                                 {
-                                    name: "Quiz",
-                                    value: selectedFile ? selectedFile.name : 'Default',
+                                    name: "Nama",
+                                    value: studentName,
                                     inline: true
                                 },
                                 {

@@ -1,4 +1,5 @@
 {
+  "name": "test",
   "questions": [
     {
       "type": "multiple-choice",
@@ -13,12 +14,12 @@
       "correctAnswer": 0
     },
     {
-      "type": "essay",
+      "type": "keyword",
       "question": "Jelaskan perbedaan antara Hiragana dan Katakana!",
       "keywords": ["hiragana", "katakana", "asli jepang", "kata serapan", "fonetik"]
     },
     {
-      "type": "keyword",
+      "type": "essay",
       "question": "Apa huruf hiragana untuk 'a'?",
       "answer": "あ"
     },
@@ -41,12 +42,12 @@
       "correctAnswer": 2
     },
     {
-      "type": "keyword",
+      "type": "essay",
       "question": "Apa huruf katakana untuk 'o'?",
       "answer": "オ"
     },
     {
-      "type": "essay",
+      "type": "keyword",
       "question": "Jelaskan kapan menggunakan Hiragana dan kapan menggunakan Katakana!",
       "keywords": ["kata asli", "partikel", "kata serapan", "nama asing", "penekanan"]
     },
@@ -56,5 +57,12 @@
       "options": ["カ", "キ", "く", "ケ"],
       "correctAnswer": 2
     }
-  ]
+  ],
+  "settings": {
+    "random": true,
+    "showResults": true,
+    "showAnswers": true,
+    "security": true,
+    "webhook": ""
+  }
 }
