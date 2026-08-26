@@ -1,20 +1,19 @@
 # Usaquiz
 
-A quiz application.
-
-## Features
-- Interactive questions
-- Test your knowledge
-- Fun learning experience
-
-## Technology
-- HTML
-- CSS
-- JavaScript
-
-## Getting Started
-1. Clone this repository
-2. Open `index.html` in your browser
+> Usaquiz is website quiz use .json for data
 
 ---
-*Created by Usa-bunny*
+
+## 🚀 Getting Started
+
+### Installation
+1. Clone the repository:
+~~~bash
+git clone https://github.com/Usa-bunny/Usaquiz.git
+cd Usaquiz
+~~~
+2. Open `index.html` in your browser.
+
+---
+
+<p align="center">🎮 <strong>Created by <a href="https://github.com/Usa-bunny">Usa-bunny</a></strong></p>
